@@ -10,6 +10,7 @@ import ContactSection from "@/features/contact/components/ContactSection";
 import { ProfileProvider } from "@/features/profile/providers/ProfileProvider";
 import { getProfile } from "@/features/profile/server/profile.service";
 import SmoothScroll from "../animations/SmoothScroll";
+import CursorDotTrail from "../ui/CursorDotTrail";
 
 type GlobalLayoutProps = {
   children: ReactNode;
@@ -27,8 +28,20 @@ export default async function GlobalLayout({ children }: GlobalLayoutProps) {
   return (
     <ProfileProvider profile={profile}>
       <SmoothScroll />
+
       <div className="relative isolate">
         <Header />
+        <CursorDotTrail
+          color="var(--cursor-color)"
+          colorInverted="var(--cursor-inverted-color)"
+          size={12}
+          hoverSize={40}
+          borderWidth={2}
+          spring={0.15}
+          friction={0.5}
+          trailDuration={300}
+          transitionSpeed={0.15}
+        />
 
         <FooterReveal
           footer={
