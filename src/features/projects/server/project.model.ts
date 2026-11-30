@@ -148,6 +148,80 @@ const projectSchema = new Schema<Project>(
       maxlength: 150,
     },
 
+    order: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    status: {
+      type: String,
+      enum: ["draft", "published"],
+      default: "draft",
+      index: true,
+    },
+
+    isCompleted: {
+      type: Boolean,
+      default: true,
+    },
+
+    type: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    role: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 100,
+    },
+
+    duration: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 100,
+    },
+
+    publishedAt: {
+      type: Date,
+      default: null,
+    },
+
+    links: {
+      type: projectLinksSchema,
+      required: true,
+    },
+
+    colorTheme: {
+      type: projectColorThemeSchema,
+      required: true,
+    },
+
+    collaborators: {
+      type: [projectCollaboratorSchema],
+      default: [],
+    },
+
+    thumbnail: {
+      type: projectImageSchema,
+      default: undefined,
+    },
+
+    gallery: {
+      type: [projectImageSchema],
+      default: [],
+    },
+
     slug: {
       type: String,
       required: true,
@@ -171,16 +245,6 @@ const projectSchema = new Schema<Project>(
       maxlength: 3000,
     },
 
-    thumbnail: {
-      type: projectImageSchema,
-      default: undefined,
-    },
-
-    gallery: {
-      type: [projectImageSchema],
-      default: [],
-    },
-
     tags: {
       type: [String],
       default: [],
@@ -189,20 +253,6 @@ const projectSchema = new Schema<Project>(
     technologies: {
       type: [String],
       default: [],
-    },
-
-    role: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 100,
-    },
-
-    duration: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 100,
     },
 
     features: {
@@ -220,48 +270,9 @@ const projectSchema = new Schema<Project>(
       default: [],
     },
 
-    collaborators: {
-      type: [projectCollaboratorSchema],
-      default: [],
-    },
-
-    colorTheme: {
-      type: projectColorThemeSchema,
-      required: true,
-    },
-
-    links: {
-      type: projectLinksSchema,
-      required: true,
-    },
-
     blocks: {
       type: Schema.Types.Mixed,
       default: [],
-    },
-
-    isFeatured: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-
-    status: {
-      type: String,
-      enum: ["draft", "published"],
-      default: "draft",
-      index: true,
-    },
-
-    order: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-
-    publishedAt: {
-      type: Date,
-      default: null,
     },
   },
   {
