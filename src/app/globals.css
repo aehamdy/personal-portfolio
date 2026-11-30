@@ -115,6 +115,13 @@
 
 /* Design tokens referenced via var(--...) without overriding Tailwind's utility scale */
 :root {
+  /* --cursor-color: var(--color-accent, #6366f1); */
+  /* --cursor-trail-color: var(--color-accent, #6366f1); */
+  /* --cursor-inverted-color: #ff0000; */
+  --cursor-color: var(--color-accent);
+  --cursor-trail-color: blue;
+  --cursor-inverted-color: green;
+
   /* Spacing scale */
   --spacing-1: 0.25rem; /* 4px */
   --spacing-2: 0.5rem; /* 8px */
@@ -284,6 +291,13 @@
   --transition-duration-slow: 500ms;
   --transition-duration-slower: 600ms;
   --transition-duration-slowest: 700ms;
+
+  /* CLUADE VARIABLES */
+  --color-p-accent: var(--p-accent);
+  --color-p-bg: var(--p-bg);
+  --color-p-fg: var(--p-fg);
+  --color-p-muted: var(--p-muted);
+  --color-p-on-accent: var(--p-on-accent);
 }
 
 :where(input, textarea, select):focus-visible {
