@@ -29,7 +29,8 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
-    "src/components/LetterGlitch.jsx"
+    "src/components/LetterGlitch.jsx",
+    "src/components/ui/CursorDotTrail.jsx"
   ],
   "exclude": ["node_modules"]
 }

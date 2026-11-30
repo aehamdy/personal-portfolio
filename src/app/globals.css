@@ -31,11 +31,11 @@
   --background: #ffffff;
   --surface: #f7f7f7;
   --surface-elevated: #ffffff;
-  /* --accent: #6366f1; */
-  /* --accent: #e61e32; */
   --accent: #b20000;
   --accent-contrast: #ffffe0;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, transparent);
+  --cursor-color: #b20000;
+  --cursor-inverted-color: black;
 
   --foreground: #171717;
   --foreground-muted: #737373;
@@ -55,16 +55,14 @@
 :root[data-theme="off-white"] {
   color-scheme: light;
 
-  /* --background: #f5f2eb; */
   --background: #fdfbef;
   --surface: #ebe7de;
   --surface-elevated: #fbf9f4;
-  /* --accent: #9a6748; */
-  /* --accent: #235451; */
-  /* --accent: #b20000; */
   --accent: #ec5d3d;
   --accent-contrast: #1b1c1e;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, transparent);
+  --cursor-color: #ec5d3d;
+  --cursor-inverted-color: black;
 
   --foreground: #292720;
   --foreground-muted: #716c62;
@@ -87,17 +85,12 @@
   --background: #0b0b0d;
   --surface: #151518;
   --surface-elevated: #1d1d21;
-  /* --accent: #a78bfa; */
-  /* --accent: #fed141; */
-  /* --accent: #92ff5f; */
-  /* --accent: #a8ff00; */
-  /* --accent: #c8f02d; */
-  /* --accent: #7fa8ff; */
   --accent: #ffd600;
   --accent-contrast: #1b1c1e;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, transparent);
+  --cursor-color: #ffd600;
+  --cursor-inverted-color: white;
 
-  /* --foreground: #f5f5f5; */
   --foreground: #edeae4;
   --foreground-muted: #a1a1aa;
 
@@ -115,12 +108,9 @@
 
 /* Design tokens referenced via var(--...) without overriding Tailwind's utility scale */
 :root {
-  /* --cursor-color: var(--color-accent, #6366f1); */
-  /* --cursor-trail-color: var(--color-accent, #6366f1); */
-  /* --cursor-inverted-color: #ff0000; */
-  --cursor-color: var(--color-accent);
-  --cursor-trail-color: blue;
-  --cursor-inverted-color: green;
+  --cursor-color: var(--cursor-color);
+  /* --cursor-trail-color: blue; */
+  --cursor-inverted-color: var(--cursor-inverted-color);
 
   /* Spacing scale */
   --spacing-1: 0.25rem; /* 4px */
@@ -195,6 +185,8 @@
   --color-accent: var(--accent);
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-hover: var(--accent-hover);
+  --color-cursor-color: var(--cursor-color);
+  --color-cursor-inverted-color: var(--cursor-inverted-color);
 
   --color-primary-hover: var(--primary-hover);
   --color-surface-hover: var(--surface-hover);
