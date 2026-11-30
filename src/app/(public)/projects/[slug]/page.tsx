@@ -1,10 +1,14 @@
 import { Suspense, cache } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import ProjectDetails from "@/features/projects/components/ProjectDetails/ProjectDetails";
-import { getPublishedProjectBySlug } from "@/features/projects/server/project.service";
+import ProjectDetails from "@/features/projects/components/project-details/ProjectDetails";
+import {
+  getAdjacentPublishedProjects,
+  getPublishedProjectBySlug,
+} from "@/features/projects/server/project.service";
 import { serializeProject } from "@/features/projects/utils/serialize-project";
 import type { Metadata } from "next";
+import ProjectDetailsFallback from "@/features/projects/components/project-details/ProjectDetailsFallback";
 
 type ProjectPageProps = {
   params: Promise<{
@@ -12,11 +16,18 @@ type ProjectPageProps = {
   }>;
 };
 
+// Reuse the project lookup between metadata and page rendering.
+const getProject = cache((slug: string) => {
+  return getPublishedProjectBySlug(slug);
+});
+
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
+  await connection();
+
   const { slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
+  const project = await getProject(slug);
 
   if (!project) {
     return {
@@ -26,6 +37,7 @@ export async function generateMetadata({
   }
 
   const title = `${project.title} | Ahmed Essam`;
+
   const description =
     project.shortDescription ||
     `Explore ${project.title}, a frontend development project by Ahmed Essam. Discover its features, technologies, and implementation details.`;
@@ -41,11 +53,6 @@ export async function generateMetadata({
   };
 }
 
-// Reuse the project lookup between metadata and page rendering.
-const getProject = cache((slug: string) => {
-  return getPublishedProjectBySlug(slug);
-});
-
 async function ProjectDetailsContent({ params }: ProjectPageProps) {
   await connection();
 
@@ -56,19 +63,18 @@ async function ProjectDetailsContent({ params }: ProjectPageProps) {
     notFound();
   }
 
-  return <ProjectDetails project={serializeProject(project)} />;
-}
+  const { previousProject, nextProject } = await getAdjacentPublishedProjects(
+    project.order,
+  );
 
-function ProjectDetailsFallback() {
   return (
-    <main className="min-h-screen animate-pulse pb-24 pt-32">
-      <div className="mx-auto max-w-7xl space-y-8 px-6">
-        <div className="h-6 w-32 rounded bg-surface" />
-        <div className="h-20 w-3/4 rounded bg-surface" />
-        <div className="h-8 w-1/2 rounded bg-surface" />
-        <div className="aspect-video rounded-xl bg-surface" />
-      </div>
-    </main>
+    <ProjectDetails
+      project={serializeProject(project)}
+      previousProject={
+        previousProject ? serializeProject(previousProject) : null
+      }
+      nextProject={nextProject ? serializeProject(nextProject) : null}
+    />
   );
 }
 
