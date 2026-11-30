@@ -28,6 +28,7 @@ export default function Hero({ profile }: HeroProps) {
             </Heading>
 
             <Heading
+              data-cursor="invert"
               as="h1"
               weight="bold"
               className="uppercase text-center text-[15vh] md:text-[25vh] lg:text-[35vh] text-accent tracking-wide"
