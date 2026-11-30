@@ -126,14 +126,26 @@ export const projectBlockSchema = z.discriminatedUnion("type", [
   codeBlockSchema,
 ]);
 
-// -----------------------------------------------------------------------------
 // Main project schema
-// -----------------------------------------------------------------------------
-
 export const projectSchema = z.object({
   _id: z.string(),
 
   title: z.string().trim().min(1).max(150),
+  order: z.number().int().nonnegative().default(0),
+  isFeatured: z.boolean().default(false),
+  status: z.enum(["draft", "published"]).default("draft"),
+  isCompleted: z.boolean().default(true),
+  type: z.string().trim().min(1),
+  role: z.string().trim().min(1).max(100),
+  duration: z.string().trim().min(1).nullable(),
+  publishedAt: z.date().nullable().optional(),
+
+  links: projectLinksSchema,
+  colorTheme: projectColorThemeSchema,
+  collaborators: z.array(projectCollaboratorSchema).default([]),
+
+  thumbnail: projectImageSchema.optional(),
+  gallery: z.array(projectImageSchema).default([]),
 
   slug: z
     .string()
@@ -144,36 +156,14 @@ export const projectSchema = z.object({
 
   summary: z.string().trim().min(1).max(300),
   overview: z.string().trim().min(1).max(3000),
-
-  thumbnail: projectImageSchema.optional(),
-  gallery: z.array(projectImageSchema).default([]),
-
   tags: z.array(z.string().trim().min(1).max(80)).default([]),
   technologies: z.array(z.string().trim().min(1).max(80)).default([]),
 
-  role: z.string().trim().min(1).max(100),
-  duration: z.string().trim().min(1).max(100),
-
   features: z.array(projectFeatureSchema).default([]),
   keyHighlights: z.array(z.string().trim().min(1).max(1000)).default([]),
-
   challenges: z.array(projectChallengeSchema).default([]),
 
-  collaborators: z.array(projectCollaboratorSchema).default([]),
-
-  colorTheme: projectColorThemeSchema,
-
-  links: projectLinksSchema,
-
   blocks: z.array(projectBlockSchema).default([]),
-
-  isFeatured: z.boolean().default(false),
-
-  status: z.enum(["draft", "published"]).default("draft"),
-
-  order: z.number().int().nonnegative().default(0),
-
-  publishedAt: z.date().nullable().optional(),
 });
 
 // -----------------------------------------------------------------------------
