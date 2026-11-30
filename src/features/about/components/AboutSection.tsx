@@ -17,7 +17,7 @@ function AboutSection({ about, actionLink = false }: AboutProps) {
       edges="secondary"
       className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full"
     >
-      <div className="space-y-10 text-foreground">
+      <div className="space-y-10 text-foreground pt-8">
         <p className="uppercase font-semibold text-2xl lg:text-4xl leading-10 lg:leading-12">
           {heading}
         </p>

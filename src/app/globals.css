@@ -85,10 +85,16 @@
   --background: #0b0b0d;
   --surface: #151518;
   --surface-elevated: #1d1d21;
-  --accent: #ffd600;
+  /* --accent: #ffd600; */
+  /* --accent: #87b51d; */
+  /* --accent: #c4b39f; */
+  --accent: #83a9fe;
   --accent-contrast: #1b1c1e;
   --accent-hover: color-mix(in srgb, var(--accent) 85%, transparent);
-  --cursor-color: #ffd600;
+  /* --cursor-color: #ffd600; */
+  /* --cursor-color: #87b51d; */
+  /* --cursor-color: #c4b39f; */
+  --cursor-color: #83a9fe;
   --cursor-inverted-color: white;
 
   --foreground: #edeae4;
