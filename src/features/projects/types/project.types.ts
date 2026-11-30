@@ -42,6 +42,11 @@ export type SerializedProject = Omit<
   updatedAt?: string;
 };
 
+export type ProjectNavigationItem = Pick<
+  SerializedProject,
+  "title" | "slug" | "thumbnail"
+>;
+
 export type CreateProjectInput = z.input<typeof createProjectSchema>;
 
 export type UpdateProjectInput = z.input<typeof updateProjectSchema>;
