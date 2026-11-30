@@ -1,19 +1,35 @@
 import {
   MdArrowBack,
   MdArrowForward,
+  MdArrowUpward,
+  MdArrowDownward,
   MdClose,
   MdCropFree,
   MdMenu,
   MdMinimize,
+  MdContentCopy,
+  MdOutlineCheck,
+  MdArrowOutward,
+  MdPlayArrow,
+  MdCode,
+  MdPalette,
 } from "react-icons/md";
 
 const icons = {
+  "arrow-up": MdArrowUpward,
+  "arrow-down": MdArrowDownward,
   "arrow-back": MdArrowBack,
   "arrow-forward": MdArrowForward,
+  "arrow-outward": MdArrowOutward,
+  "play-arrow": MdPlayArrow,
   menu: MdMenu,
   close: MdClose,
   crop: MdCropFree,
   minimize: MdMinimize,
+  copy: MdContentCopy,
+  check: MdOutlineCheck,
+  code: MdCode,
+  palette: MdPalette,
 } as const;
 
 type IconName = keyof typeof icons;
