@@ -39,6 +39,33 @@ export async function getPublishedProjectBySlug(slug: string) {
   return ProjectModel.findOne({ slug, status: "published" }).lean().exec();
 }
 
+export async function getAdjacentPublishedProjects(order: number) {
+  await connectToDatabase();
+
+  const [previousProject, nextProject] = await Promise.all([
+    ProjectModel.findOne({
+      status: "published",
+      order: { $lt: order },
+    })
+      .sort({ order: -1 })
+      .lean()
+      .exec(),
+
+    ProjectModel.findOne({
+      status: "published",
+      order: { $gt: order },
+    })
+      .sort({ order: 1 })
+      .lean()
+      .exec(),
+  ]);
+
+  return {
+    previousProject,
+    nextProject,
+  };
+}
+
 // ADMIN QUERIES
 export async function getAdminProjects(status?: Project["status"]) {
   await connectToDatabase();
