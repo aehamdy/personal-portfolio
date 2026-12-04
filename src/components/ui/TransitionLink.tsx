@@ -4,27 +4,27 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { navItems } from "@/config/navItems";
 import { usePageTransition } from "@/components/providers/PageTransitionProvider";
+import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
+import { trackAnalyticsEvent } from "@/features/analytics/utils/analytics-client.utils";
 
 type TransitionLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   href: string;
-  // label?: string;
+  analyticsId?: string;
 };
 
 function resolvePageLabel(href: string): string {
   const pathname = href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 
-  // Match known navigation routes.
   const navItem = navItems.find((item) => item.to === pathname);
 
   if (navItem) return navItem.label;
 
-  // Fall back to the final URL segment for dynamic routes.
   const lastSegment = pathname.split("/").filter(Boolean).pop();
 
   if (!lastSegment) return "Home";
 
   return decodeURIComponent(lastSegment)
-    .replace(/[-_]+/g, " ")
+    .replace(/[-_]/g, " ")
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
@@ -32,9 +32,11 @@ export default function TransitionLink({
   href,
   onClick,
   target,
+  analyticsId,
   ...props
 }: TransitionLinkProps) {
   const { navigate } = usePageTransition();
+  const { consent } = useAnalyticsConsent();
 
   return (
     <Link
@@ -54,6 +56,20 @@ export default function TransitionLink({
           target === "_blank"
         ) {
           return;
+        }
+
+        // Track only explicitly designated CTAs under Full analytics.
+        if (analyticsId && consent === "full") {
+          trackAnalyticsEvent(
+            "cta_click",
+            {
+              ctaId: analyticsId,
+              ...(href.startsWith("/") && !href.startsWith("//")
+                ? { destination: href }
+                : {}),
+            },
+            consent,
+          );
         }
 
         event.preventDefault();

@@ -6,11 +6,16 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProjectImage } from "@/features/projects/types/project.types";
 import ProjectSectionHeading from "./ProjectSectionHeading";
+import { usePathname } from "next/navigation";
+import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
+import { trackAnalyticsEvent } from "@/features/analytics/utils/analytics-client.utils";
 
 type ProjectDetailsGalleryProps = {
   images: ProjectImage[];
   title: string;
 };
+
+type GalleryInteraction = "next" | "previous" | "select";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-project-foreground";
@@ -20,13 +25,35 @@ export default function ProjectDetailsGallery({
   title,
 }: ProjectDetailsGalleryProps) {
   const [active, setActive] = useState(0);
+  const pathname = usePathname();
+  const { consent } = useAnalyticsConsent();
+
+  const projectSlug = pathname.split("/").filter(Boolean)[1] ?? null;
+
   const stripRef = useRef<HTMLUListElement>(null);
   const count = images.length;
 
   const go = useCallback(
-    (next: number) => {
+    (next: number, interaction: GalleryInteraction) => {
       const index = (next + count) % count;
+
+      // Don't record interactions that don't change the selected image.
+      if (index === active) return;
+
       setActive(index);
+
+      // Gallery interactions are Full-only analytics events.
+      if (consent === "full" && projectSlug && index <= 100) {
+        trackAnalyticsEvent(
+          "project_gallery_interaction",
+          {
+            projectSlug,
+            imageIndex: index,
+            interaction,
+          },
+          consent,
+        );
+      }
 
       const strip = stripRef.current;
       const thumb = strip?.children[index] as HTMLElement | undefined;
@@ -47,7 +74,7 @@ export default function ProjectDetailsGallery({
         });
       }
     },
-    [count],
+    [count, active, consent, projectSlug],
   );
 
   if (count === 0) return null;
@@ -55,16 +82,16 @@ export default function ProjectDetailsGallery({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      go(active + 1);
+      go(active + 1, "next");
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      go(active - 1);
+      go(active - 1, "previous");
     } else if (event.key === "Home") {
       event.preventDefault();
-      go(0);
+      go(0, "select");
     } else if (event.key === "End") {
       event.preventDefault();
-      go(count - 1);
+      go(count - 1, "select");
     }
   };
 
@@ -126,7 +153,7 @@ export default function ProjectDetailsGallery({
                   <>
                     <button
                       type="button"
-                      onClick={() => go(active - 1)}
+                      onClick={() => go(active - 1, "previous")}
                       aria-label="Previous screen"
                       className={cn(
                         "absolute inset-s-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white hover:bg-muted backdrop-blur-lg transition-transform hover:scale-105 md:size-12 cursor-pointer",
@@ -141,7 +168,7 @@ export default function ProjectDetailsGallery({
 
                     <button
                       type="button"
-                      onClick={() => go(active + 1)}
+                      onClick={() => go(active + 1, "next")}
                       aria-label="Next screen"
                       className={cn(
                         "absolute inset-e-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white hover:bg-muted backdrop-blur-lg transition-transform hover:scale-105 md:size-12 cursor-pointer",
@@ -187,7 +214,7 @@ export default function ProjectDetailsGallery({
                     >
                       <button
                         type="button"
-                        onClick={() => go(index)}
+                        onClick={() => go(index, "select")}
                         aria-label={`Show screen ${index + 1} of ${count}`}
                         aria-current={isActive ? "true" : undefined}
                         className={cn(

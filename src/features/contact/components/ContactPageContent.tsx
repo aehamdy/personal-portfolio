@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getProfile } from "@/features/profile/server/profile.service";
 import type { SocialLink } from "@/features/profile/types/profile.types";
 import { notFound } from "next/navigation";
+import ContactPageViewTracker from "@/features/analytics/components/ContactPageViewTracker";
 
 export default async function ContactPageContent() {
   await connection();
@@ -31,6 +32,8 @@ export default async function ContactPageContent() {
 
   return (
     <section className="max-w-7xl mx-auto page-padding">
+      <ContactPageViewTracker />
+
       {/* Page heading */}
       <div className="max-w-3xl mb-16">
         <p className="mb-4 font-medium uppercase text-sm text-accent tracking-[0.2em]">

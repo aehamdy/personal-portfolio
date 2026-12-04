@@ -49,6 +49,7 @@ export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
           label="Explore All Work"
           variant="secondary"
           size="secondary"
+          analyticsId="explore-all-work"
         />
       </div>
     </Container>

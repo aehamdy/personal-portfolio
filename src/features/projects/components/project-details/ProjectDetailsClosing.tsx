@@ -1,4 +1,6 @@
 import TextRoll from "@/components/animations/TextRoll";
+import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
+import { trackAnalyticsEvent } from "@/features/analytics/utils/analytics-client.utils";
 import { SerializedProject } from "@/features/projects/types/project.types";
 
 type ProjectDetailsClosingProps = {
@@ -6,7 +8,21 @@ type ProjectDetailsClosingProps = {
 };
 
 function ProjectDetailsClosing({ project }: ProjectDetailsClosingProps) {
+  const { consent } = useAnalyticsConsent();
   const { title, links } = project;
+
+  function handleExternalLinkClick(url: string) {
+    if (consent !== "full") return;
+
+    trackAnalyticsEvent(
+      "external_link_click",
+      {
+        destinationHost: new URL(url).hostname,
+        linkType: "live_demo",
+      },
+      consent,
+    );
+  }
 
   return (
     <section className="w-full px-5 pb-10 sm:px-8 lg:px-12 bg-[var(--project-background)]">
@@ -32,6 +48,7 @@ function ProjectDetailsClosing({ project }: ProjectDetailsClosingProps) {
               target="_blank"
               rel="noreferrer"
               className="group mt-9 inline-flex items-center gap-4 rounded-full bg-[var(--project-foreground)] px-7 py-4 text-sm font-medium text-white transition-all hover:-translate-y-1 hover:shadow-xl"
+              onClick={() => handleExternalLinkClick(links.liveDemo!)}
             >
               <TextRoll>Explore the live project</TextRoll>
               <span className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">

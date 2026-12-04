@@ -4,9 +4,12 @@ import { Icon } from "@/components/ui/icon";
 import type { ProjectLinks } from "@/features/projects/types/project.types";
 import Link from "next/link";
 import { useState } from "react";
+import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
+import { trackAnalyticsEvent } from "@/features/analytics/utils/analytics-client.utils";
 
 type ProjectDetailsLinksProps = {
   links: ProjectLinks;
+  projectSlug: string;
   variant?: "text" | "chip";
 };
 
@@ -36,9 +39,11 @@ const linkConfig = [
 
 function ProjectDetailsLinks({
   links,
+  projectSlug,
   variant = "text",
 }: ProjectDetailsLinksProps) {
   const [copied, setCopied] = useState(false);
+  const { consent } = useAnalyticsConsent();
 
   const projectLinks = linkConfig
     .map((config) => ({
@@ -50,9 +55,57 @@ function ProjectDetailsLinks({
         typeof item.url === "string" && item.url.trim().length > 0,
     );
 
+  const handleExternalLinkClick = (
+    url: string,
+    linkId: (typeof linkConfig)[number]["id"],
+  ) => {
+    if (consent !== "full") return;
+
+    try {
+      const destination = new URL(url);
+
+      if (
+        destination.protocol !== "http:" &&
+        destination.protocol !== "https:"
+      ) {
+        return;
+      }
+
+      const linkType =
+        linkId === "liveDemo"
+          ? "live_demo"
+          : linkId === "sourceCode"
+            ? "source_code"
+            : "other";
+
+      trackAnalyticsEvent(
+        "external_link_click",
+        {
+          destinationHost: destination.hostname,
+          linkType,
+        },
+        consent,
+      );
+    } catch {
+      // Ignore invalid external URLs.
+    }
+  };
+
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
+
+      if (consent === "full") {
+        trackAnalyticsEvent(
+          "project_share",
+          {
+            projectSlug,
+            shareMethod: "copy_link",
+          },
+          consent,
+        );
+      }
+
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -81,6 +134,7 @@ function ProjectDetailsLinks({
           aria-label={item.ariaLabel}
           title={item.title}
           className={`${baseStyles} ${linkClassName}`}
+          onClick={() => handleExternalLinkClick(item.url, item.id)}
         >
           {item.label}
           <Icon name={item.icon} />

@@ -110,7 +110,11 @@ function ProjectDetailsOverview({ project }: ProjectDetailsOverview) {
       </div>
 
       <div className="flex justify-end mt-14 md:mt-18">
-        <ProjectDetailsLinks links={links} variant="chip" />
+        <ProjectDetailsLinks
+          links={links}
+          projectSlug={project.slug}
+          variant="chip"
+        />
       </div>
     </section>
   );

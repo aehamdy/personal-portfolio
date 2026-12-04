@@ -2,7 +2,8 @@ import type { Profile } from "@/features/profile/types/profile.types";
 import Nav from "@/components/layout/Nav";
 import { ActionLink } from "@/components/ui/ActionLink";
 import ROUTES from "@/config/routes";
-import Link from "next/link";
+import ResumeDownloadLink from "@/components/ui/ResumeDownloadLink";
+import SocialLinks from "@/components/ui/SocialLinks";
 
 type ContactSectionProps = {
   profile: Profile;
@@ -30,6 +31,7 @@ function ContactSection({ profile }: ContactSectionProps) {
                 label="CONTACT"
                 variant="huge"
                 size="huge"
+                analyticsId="contact"
               />
             </div>
           </div>
@@ -50,17 +52,13 @@ function ContactSection({ profile }: ContactSectionProps) {
           )}
 
           <div className="flex items-center gap-2 text-muted">
-            {profile.socialLinks.map((item) => (
-              <Link
-                key={item.label}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-accent"
-              >
-                {item.label}
-              </Link>
-            ))}
+            <ResumeDownloadLink />
+
+            <SocialLinks
+              links={profile.socialLinks}
+              className="flex items-center gap-2"
+              linkClassName="hover:text-accent"
+            />
           </div>
         </div>
       </div>

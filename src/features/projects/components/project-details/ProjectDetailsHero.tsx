@@ -122,7 +122,10 @@ function ProjectDetailsHero({ project }: ProjectDetailsHeroProps) {
           </ActionLink>
 
           <div className="hidden md:block">
-            <ProjectDetailsLinks links={project.links} />
+            <ProjectDetailsLinks
+              links={project.links}
+              projectSlug={project.slug}
+            />
           </div>
         </div>
 
