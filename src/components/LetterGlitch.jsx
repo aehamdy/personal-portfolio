@@ -318,6 +318,7 @@ const LetterGlitch = ({
     let cursorCarry = 0;
     let dirty = true;
     let raf = 0;
+    let frameTimer = 0;
     let last = 0;
     let visible = true;
     let alive = true;
@@ -923,13 +924,28 @@ const LetterGlitch = ({
         introLeft ||
         (pointer.presence !== 0 && pointer.presence !== 1) ||
         pointer.stir > 0;
-      if (busy) raf = requestAnimationFrame(frame);
+      if (busy) scheduleNextFrame();
       else last = 0;
     };
 
     function wake() {
-      if (!raf && visible && !document.hidden)
+      if (frameTimer) {
+        window.clearTimeout(frameTimer);
+        frameTimer = 0;
+      }
+
+      if (!raf && visible && !document.hidden) {
         raf = requestAnimationFrame(frame);
+      }
+    }
+
+    function scheduleNextFrame() {
+      if (raf || frameTimer || !visible || document.hidden) return;
+
+      frameTimer = window.setTimeout(() => {
+        frameTimer = 0;
+        raf = requestAnimationFrame(frame);
+      }, 1000 / 30);
     }
 
     let resizePending = false;
@@ -1019,6 +1035,9 @@ const LetterGlitch = ({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      if (frameTimer) {
+        window.clearTimeout(frameTimer);
+      }
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();

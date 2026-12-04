@@ -20,6 +20,7 @@ type ActionLinkProps = ComponentProps<typeof Link> & {
   variant?: ActionLinkVariant;
   size?: ActionLinkSize;
   forwardArrow?: boolean;
+  analyticsId?: string;
 };
 
 const baseStyles = "group cursor-pointer transition-all duration-normal";
@@ -53,6 +54,7 @@ export function ActionLink({
   variant = "primary",
   size = "primary",
   className,
+  analyticsId,
 }: ActionLinkProps) {
   const classes = [
     baseStyles,
@@ -64,12 +66,7 @@ export function ActionLink({
     .join(" ");
 
   return (
-    <TransitionLink
-      href={href}
-      // label={label}
-      // className="font-body uppercase font-medium text-sm lg:text-[1vw]"
-      className={classes}
-    >
+    <TransitionLink href={href} className={classes} analyticsId={analyticsId}>
       {children ?? label}
 
       {(variant === "primary" ||

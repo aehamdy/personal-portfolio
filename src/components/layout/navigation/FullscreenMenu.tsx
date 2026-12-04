@@ -4,12 +4,23 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import MenuNavigation from "./MenuNavigation";
-import Link from "next/link";
+import SocialLinks from "@/components/ui/SocialLinks";
 
 type FullscreenMenuProps = {
   isOpen: boolean;
   onClose: () => void;
 };
+
+const socialLinks = [
+  {
+    label: "GitHub ↗",
+    url: "https://github.com/aehamdy",
+  },
+  {
+    label: "LinkedIn ↗",
+    url: "https://linkedin.com/in/aehamdy",
+  },
+];
 
 export default function FullscreenMenu({
   isOpen,
@@ -127,23 +138,11 @@ export default function FullscreenMenu({
             data-menu-bottom-item
             className="flex gap-5 uppercase text-xs text-muted tracking-wider"
           >
-            <Link
-              href="https://github.com/aehamdy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-accent transition-colors"
-            >
-              GitHub ↗
-            </Link>
-
-            <Link
-              href="https://linkedin.com/in/aehamdy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-accent transition-colors"
-            >
-              LinkedIn ↗
-            </Link>
+            <SocialLinks
+              links={socialLinks}
+              className="flex gap-5 uppercase text-xs text-muted tracking-wider"
+              linkClassName="hover:text-accent transition-colors"
+            />
           </div>
         </div>
       </div>

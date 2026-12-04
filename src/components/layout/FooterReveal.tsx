@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type FooterRevealProps = {
   children: ReactNode;
@@ -11,7 +11,7 @@ export default function FooterReveal({ children, footer }: FooterRevealProps) {
   const footerRef = useRef<HTMLDivElement>(null);
   const [footerHeight, setFooterHeight] = useState(0);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
 
