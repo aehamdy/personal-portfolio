@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Portfolio analytics and administration overview.",
 };
 
-export default async function OverviewPage() {
+export default async function DashboardOverviewPage() {
   const overview = await getAnalyticsDashboardOverview();
 
   return (

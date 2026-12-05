@@ -4,7 +4,6 @@ import { Suspense, type ReactNode } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import GlobalLayout from "@/components/layout/GlobalLayout";
 import { PageTransitionProvider } from "@/components/providers/PageTransitionProvider";
 
 const geist = Geist({
@@ -146,7 +145,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <Suspense fallback={<div className="min-h-screen" />}>
           <PageTransitionProvider>
-            <GlobalLayout>{children}</GlobalLayout>
+            {/* <GlobalLayout> */}
+            {children}
+            {/* </GlobalLayout> */}
           </PageTransitionProvider>
         </Suspense>
       </body>

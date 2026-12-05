@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+
+import DashboardShell from "@/features/admin/components/dashboard/DashboardShell";
 import { requireAdmin } from "@/features/admin/server/require-admin";
+import ROUTES from "@/config/routes";
 
 type DashboardLayoutProps = {
   children: React.ReactNode;
@@ -11,15 +14,8 @@ export default async function DashboardLayout({
   const admin = await requireAdmin();
 
   if (!admin) {
-    redirect("/admin/login");
+    redirect(ROUTES.login);
   }
 
-  return (
-    <div className="min-h-screen">
-      {/* Dashboard sidebar */}
-      {/* Dashboard header */}
-
-      <main>{children}</main>
-    </div>
-  );
+  return <DashboardShell admin={admin}>{children}</DashboardShell>;
 }

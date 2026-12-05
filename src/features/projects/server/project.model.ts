@@ -187,7 +187,7 @@ const projectSchema = new Schema<Project>(
 
     duration: {
       type: String,
-      required: true,
+      default: null,
       trim: true,
       maxlength: 100,
     },
