@@ -42,11 +42,23 @@ function sanitizeAttributionValue(
   if (!value) return null;
 
   const sanitized = value
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, "")
     .trim()
-    .replace(/[\u0000-\u001F\u007F]/g, "")
     .slice(0, maxLength);
 
   return sanitized || null;
+}
+
+function isLocalDevelopmentHost(hostname: string) {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+
+  return (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host === "0.0.0.0"
+  );
 }
 
 /**
@@ -57,12 +69,30 @@ export function getSafePagePath(
   applicationOrigin: string,
 ): string | null {
   try {
+    if (
+      !input ||
+      input.length > 8192 ||
+      /[\u0000-\u001F\u007F-\u009F\\]/.test(input)
+    ) {
+      return null;
+    }
+
     const origin = new URL(applicationOrigin).origin;
+    const isAbsoluteUrl = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(input);
+
+    // Accept local absolute paths or absolute URLs.
+    // Reject relative and protocol-relative paths.
+    if (!isAbsoluteUrl && (!input.startsWith("/") || input.startsWith("//"))) {
+      return null;
+    }
+
     const url = new URL(input, origin);
 
-    if (url.origin !== origin) return null;
+    if (url.origin !== origin || url.pathname.length > 2048) {
+      return null;
+    }
 
-    return url.pathname.slice(0, 2048);
+    return url.pathname;
   } catch {
     return null;
   }
@@ -80,19 +110,31 @@ export function getTrafficAttribution(
   const request = new URL(requestUrl);
 
   const referrer = (() => {
-    if (!referrerHeader) return null;
+    if (!referrerHeader || referrerHeader.length > 2048) {
+      return null;
+    }
 
     try {
       const parsed = new URL(referrerHeader);
 
-      if (
-        !["http:", "https:"].includes(parsed.protocol) ||
-        parsed.origin === request.origin
-      ) {
+      if (!["http:", "https:"].includes(parsed.protocol)) {
         return null;
       }
 
-      return parsed.hostname.toLowerCase();
+      const hostname = parsed.hostname.toLowerCase();
+
+      // Preserve local development attribution, even when the
+      // referrer and application have the same origin.
+      if (isLocalDevelopmentHost(hostname)) {
+        return hostname;
+      }
+
+      // Ignore normal same-origin navigation.
+      if (parsed.origin === request.origin) {
+        return null;
+      }
+
+      return hostname;
     } catch {
       return null;
     }
@@ -105,6 +147,6 @@ export function getTrafficAttribution(
       request.searchParams.get("utm_campaign"),
     ),
     referrerDomain: referrer,
-    landingPage: request.pathname.slice(0, 2048),
+    landingPage: getSafePagePath(request.pathname, request.origin),
   };
 }
