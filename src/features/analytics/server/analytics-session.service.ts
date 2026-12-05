@@ -174,6 +174,9 @@ export async function updateAnalyticsSessionActivity(
     {
       _id: sessionId,
       endedAt: null,
+      lastActivityAt: {
+        $gt: new Date(Date.now() - ANALYTICS_CONFIG.SESSION_TIMEOUT_MS),
+      },
     },
     update,
     {

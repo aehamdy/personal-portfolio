@@ -118,3 +118,19 @@ export async function getVisitorByToken(
 
   return VisitorModel.findOne(filter).lean<VisitorDocument>().exec();
 }
+
+export async function updateVisitorLastSeen(visitorId: Types.ObjectId) {
+  await connectToDatabase();
+
+  return VisitorModel.updateOne(
+    {
+      _id: visitorId,
+      "consent.status": "granted",
+    },
+    {
+      $set: {
+        lastSeenAt: new Date(),
+      },
+    },
+  ).exec();
+}

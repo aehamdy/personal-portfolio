@@ -13,6 +13,10 @@ import { ANALYTICS_WEB_VITAL_NAMES } from "../constants/analytics.constants";
 
 const SCROLL_MILESTONES = [25, 50, 75, 100] as const;
 
+function isAdminPath(pathname: string) {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
 function isTrackedWebVital(
   name: string,
 ): name is (typeof ANALYTICS_WEB_VITAL_NAMES)[number] {
@@ -30,7 +34,7 @@ export default function AnalyticsTracker() {
 
   const handleWebVital = useCallback<Parameters<typeof useReportWebVitals>[0]>(
     (metric) => {
-      if (consent !== "full") {
+      if (consent !== "full" || isAdminPath(pathname)) {
         return;
       }
 
@@ -55,13 +59,19 @@ export default function AnalyticsTracker() {
         consent,
       );
     },
-    [consent],
+    [consent, pathname],
   );
 
   useReportWebVitals(handleWebVital);
 
   useEffect(() => {
     if (consent === "loading" || consent === "disabled" || !pathname) {
+      return;
+    }
+
+    if (isAdminPath(pathname)) {
+      lastTrackedPathRef.current = pathname;
+      trackedMilestonesRef.current.clear();
       return;
     }
 
@@ -155,6 +165,12 @@ export default function AnalyticsTracker() {
       window.removeEventListener("pagehide", handlePageHide);
     };
   }, []);
+
+  useEffect(() => {
+    if (consent !== "full") {
+      trackedWebVitalsRef.current.clear();
+    }
+  }, [consent]);
 
   return null;
 }

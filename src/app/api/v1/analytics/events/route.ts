@@ -14,7 +14,10 @@ import {
   updateAnalyticsSessionActivity,
 } from "@/features/analytics/server/analytics-session.service";
 
-import { getVisitorByToken } from "@/features/analytics/server/visitor.service";
+import {
+  getVisitorByToken,
+  updateVisitorLastSeen,
+} from "@/features/analytics/server/visitor.service";
 
 import { getSafePagePath } from "@/features/analytics/utils/analytics.utils";
 
@@ -45,6 +48,10 @@ function isSameOriginRequest(request: NextRequest) {
   } catch {
     return false;
   }
+}
+
+function isAdminAnalyticsPage(page: string) {
+  return page === "/admin" || page.startsWith("/admin/");
 }
 
 function isDuplicateKeyError(error: unknown) {
@@ -336,6 +343,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const publicEvents = safeEvents.filter(
+    ({ page }) => !isAdminAnalyticsPage(page!),
+  );
+
+  const ignoredAdminEvents = safeEvents.length - publicEvents.length;
+
+  if (publicEvents.length === 0) {
+    return NextResponse.json({
+      success: true,
+      accepted: 0,
+      duplicates: 0,
+      ignored: ignoredAdminEvents,
+    });
+  }
+
   const { visitorToken, sessionToken, analyticsLevel } =
     getAnalyticsCookieTokens(request);
 
@@ -381,7 +403,7 @@ export async function POST(request: NextRequest) {
 
     // Find events that have already been stored.
     // Duplicate-only requests must not touch sessions.
-    const eventIds = events.map((event) => event.eventId);
+    const eventIds = publicEvents.map(({ event }) => event.eventId);
 
     const existingEvents = await AnalyticsEventModel.find({
       eventId: { $in: eventIds },
@@ -394,7 +416,7 @@ export async function POST(request: NextRequest) {
       existingEvents.map((event) => event.eventId),
     );
 
-    const pendingEvents = safeEvents.filter(
+    const pendingEvents = publicEvents.filter(
       ({ event }) => !existingEventIds.has(event.eventId),
     );
 
@@ -402,7 +424,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         accepted: 0,
-        duplicates: events.length,
+        duplicates: publicEvents.length,
+        ignored: ignoredAdminEvents,
       });
     }
 
@@ -498,19 +521,24 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Update session activity only when new events were inserted.
+    // Update session and visitor activity only when new events were inserted.
     if (insertedCount > 0 && lastInsertedPage) {
       await updateAnalyticsSessionActivity(
         sessionId,
         lastInsertedPage,
         insertedPageViews,
       );
+
+      if (analyticsLevel === "full" && visitorId) {
+        await updateVisitorLastSeen(visitorId);
+      }
     }
 
     const response = NextResponse.json({
       success: true,
       accepted: insertedCount,
-      duplicates: events.length - insertedCount,
+      duplicates: publicEvents.length - insertedCount,
+      ignored: ignoredAdminEvents,
     });
 
     // Refresh persistent visitor identity only for Full analytics.

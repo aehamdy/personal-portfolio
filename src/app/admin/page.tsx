@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 
+import AnalyticsDashboard from "@/features/analytics/components/dashboard/AnalyticsDashboard";
+import { getAnalyticsDashboardOverview } from "@/features/analytics/server/analytics-dashboard.service";
+
 export const metadata: Metadata = {
   title: "Admin",
   description: "Manage your personal portfolio.",
 };
 
-export default function AdminPage() {
-  return (
-    <main className="flex flex-1 items-center justify-center px-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-semibold">Admin Dashboard</h1>
+export default async function AdminPage() {
+  const overview = await getAnalyticsDashboardOverview();
 
-        <p className="mt-3 text-gray-500">
-          Your portfolio management dashboard will live here.
-        </p>
+  return (
+    <main className="flex-1 px-6 py-10 sm:px-8 lg:px-12">
+      <div className="mx-auto w-full max-w-[1600px]">
+        <AnalyticsDashboard overview={overview} />
       </div>
     </main>
   );

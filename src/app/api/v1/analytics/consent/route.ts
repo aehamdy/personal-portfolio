@@ -145,6 +145,18 @@ export async function POST(request: NextRequest) {
   }
 }
 
+function createBasicFallbackResponse(hasPreference: boolean) {
+  const response = createNoStoreResponse({
+    analyticsLevel: "basic",
+    hasPreference,
+  });
+
+  clearAnalyticsCookies(response);
+  setAnalyticsPreferenceCookie(response, "basic");
+
+  return response;
+}
+
 export async function GET(request: NextRequest) {
   const { visitorToken, analyticsLevel, hasPreference } =
     getAnalyticsCookieTokens(request);
@@ -154,19 +166,13 @@ export async function GET(request: NextRequest) {
     // enable Full analytics.
     if (analyticsLevel === "full") {
       if (!visitorToken) {
-        return createNoStoreResponse({
-          analyticsLevel: "basic",
-          hasPreference,
-        });
+        return createBasicFallbackResponse(hasPreference);
       }
 
       const visitor = await getVisitorByToken(visitorToken);
 
       if (!visitor || visitor.consent.status !== "granted") {
-        return createNoStoreResponse({
-          analyticsLevel: "basic",
-          hasPreference,
-        });
+        return createBasicFallbackResponse(hasPreference);
       }
     }
 
