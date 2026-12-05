@@ -13,6 +13,13 @@ import {
   MdPlayArrow,
   MdCode,
   MdPalette,
+  MdDashboard,
+  MdFolderOpen,
+  MdPersonOutline,
+  MdWorkOutline,
+  MdHistory,
+  MdSettings,
+  MdLogout,
 } from "react-icons/md";
 
 const icons = {
@@ -30,9 +37,18 @@ const icons = {
   check: MdOutlineCheck,
   code: MdCode,
   palette: MdPalette,
+
+  dashboard: MdDashboard,
+  projects: MdFolderOpen,
+  profile: MdPersonOutline,
+  services: MdWorkOutline,
+  experience: MdHistory,
+  settings: MdSettings,
+  logout: MdLogout,
 } as const;
 
-type IconName = keyof typeof icons;
+export type IconName = keyof typeof icons;
+
 type IconSize =
   | "xs"
   | "sm"

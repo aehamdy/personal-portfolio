@@ -137,7 +137,7 @@ export const projectSchema = z.object({
   isCompleted: z.boolean().default(true),
   type: z.string().trim().min(1),
   role: z.string().trim().min(1).max(100),
-  duration: z.string().trim().min(1).nullable(),
+  duration: z.string().trim().min(1).max(100).nullable().default(null),
   publishedAt: z.date().nullable().optional(),
 
   links: projectLinksSchema,
@@ -170,14 +170,14 @@ export const projectSchema = z.object({
 // Create and update schemas
 // -----------------------------------------------------------------------------
 
-export const createProjectSchema = projectSchema;
+// MongoDB generates _id, so it must not be required when creating a project.
+export const createProjectSchema = projectSchema.omit({
+  _id: true,
+});
 
-export const updateProjectSchema = projectSchema
-  .omit({ slug: true })
+// Every field is optional during updates, but at least one must be provided.
+export const updateProjectSchema = createProjectSchema
   .partial()
-  .extend({
-    slug: projectSchema.shape.slug.optional(),
-  })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided.",
   });

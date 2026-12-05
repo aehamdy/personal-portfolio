@@ -66,11 +66,40 @@ export async function getAdjacentPublishedProjects(order: number) {
   };
 }
 
+export type AdminProjectFilters = {
+  status?: Project["status"];
+  search?: string;
+};
+
 // ADMIN QUERIES
-export async function getAdminProjects(status?: Project["status"]) {
+export async function getAdminProjects({
+  status,
+  search,
+}: AdminProjectFilters = {}) {
   await connectToDatabase();
 
-  const filter = status ? { status } : {};
+  const filter: {
+    status?: Project["status"];
+    $or?: Array<Record<string, { $regex: string; $options: string }>>;
+  } = {};
+
+  if (status) {
+    filter.status = status;
+  }
+
+  const normalizedSearch = search?.trim();
+
+  if (normalizedSearch) {
+    const escapedSearch = normalizedSearch.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&",
+    );
+
+    filter.$or = [
+      { title: { $regex: escapedSearch, $options: "i" } },
+      { slug: { $regex: escapedSearch, $options: "i" } },
+    ];
+  }
 
   return ProjectModel.find(filter)
     .sort({ order: 1, updatedAt: -1 })
@@ -88,7 +117,14 @@ export async function getProjectById(id: string) {
 export async function createProject(data: CreateProjectInput) {
   await connectToDatabase();
 
-  return ProjectModel.create(data);
+  const projectData = {
+    ...data,
+    ...(data.status === "published" && !data.publishedAt
+      ? { publishedAt: new Date() }
+      : {}),
+  };
+
+  return ProjectModel.create(projectData);
 }
 
 export async function updateProject(id: string, data: UpdateProjectInput) {
@@ -109,7 +145,7 @@ export async function updateProject(id: string, data: UpdateProjectInput) {
   // Set the publication date the first time a project is published.
   if (
     data.status === "published" &&
-    existingProject !== "published" &&
+    existingProject.status !== "published" &&
     !data.publishedAt
   ) {
     updateData.publishedAt = new Date();

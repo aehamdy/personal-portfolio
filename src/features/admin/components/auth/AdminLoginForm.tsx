@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import ROUTES from "@/config/routes";
 
 type LoginResponse = {
   error?: string;
@@ -50,7 +51,7 @@ export default function AdminLoginForm() {
         return;
       }
 
-      router.replace("/admin/overview");
+      router.replace(ROUTES.overview);
       router.refresh();
     } catch {
       setError("Something went wrong. Please check your connection.");
@@ -97,7 +98,7 @@ export default function AdminLoginForm() {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 hover:border-neutral-700 focus:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 hover:border-neutral-700 focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 
@@ -120,7 +121,7 @@ export default function AdminLoginForm() {
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
               disabled={isSubmitting}
-              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 hover:border-neutral-700 focus:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm text-white outline-none transition placeholder:text-neutral-600 hover:border-neutral-700 focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 

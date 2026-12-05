@@ -1,5 +1,6 @@
+import ROUTES from "@/config/routes";
 import { redirect } from "next/navigation";
 
-export default function AdminPage() {
-  redirect("/admin/overview");
+export default function DashboardPage() {
+  redirect(ROUTES.overview);
 }

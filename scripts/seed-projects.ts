@@ -1688,9 +1688,7 @@ The project demonstrates component-based frontend development, reusable UI secti
 
 async function seedProjects() {
   // Validate all seed data before connecting to the database.
-  const seedProjectSchema = createProjectSchema.omit({
-    _id: true,
-  });
+  const seedProjectSchema = createProjectSchema;
 
   const validatedProjects = z.array(seedProjectSchema).parse(mockProjects);
 
