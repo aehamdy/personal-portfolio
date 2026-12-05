@@ -4,11 +4,11 @@ import AnalyticsDashboard from "@/features/analytics/components/dashboard/Analyt
 import { getAnalyticsDashboardOverview } from "@/features/analytics/server/analytics-dashboard.service";
 
 export const metadata: Metadata = {
-  title: "Admin",
-  description: "Manage your personal portfolio.",
+  title: "Overview",
+  description: "Portfolio analytics and administration overview.",
 };
 
-export default async function AdminPage() {
+export default async function OverviewPage() {
   const overview = await getAnalyticsDashboardOverview();
 
   return (

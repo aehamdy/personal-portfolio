@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "seed:admin": "node --env-file=.env --conditions=react-server --import tsx scripts/seed-admin.ts",
     "seed:profile": "node --env-file=.env --conditions=react-server --import tsx scripts/seed-profile.ts",
     "seed:experience": "node --env-file=.env --conditions=react-server --import tsx scripts/seed-experience.ts",
     "seed:services": "node --env-file=.env --conditions=react-server --import tsx scripts/seed-services.ts",
