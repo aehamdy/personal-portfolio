@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
+
 import ProjectsFilters from "@/features/projects/components/dashboard/ProjectsFilters";
 import ProjectsList from "@/features/projects/components/dashboard/ProjectsList";
 import { getAdminProjects } from "@/features/projects/server/project.service";
@@ -17,9 +20,10 @@ type ProjectsPageProps = {
   }>;
 };
 
-export default async function DashboardProjectsPage({
-  searchParams,
-}: ProjectsPageProps) {
+async function ProjectsContent({ searchParams }: ProjectsPageProps) {
+  // All request-time work belongs inside this Suspense boundary.
+  await connection();
+
   const params = await searchParams;
 
   const search = params.search?.trim() ?? "";
@@ -50,7 +54,7 @@ export default async function DashboardProjectsPage({
               Content management
             </p>
 
-            <h1 className="mt-2 font-display font-semibold uppercase text-5xl sm:text-6xl tracking-wide">
+            <h1 className="mt-2 font-display font-semibold uppercase text-5xl tracking-wide sm:text-6xl">
               Projects
             </h1>
 
@@ -106,5 +110,25 @@ export default async function DashboardProjectsPage({
         <ProjectsList projects={projects} />
       </div>
     </main>
+  );
+}
+
+function ProjectsLoading() {
+  return (
+    <main className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+      <div className="mx-auto w-full max-w-[1600px]">
+        <p className="text-sm text-muted">Loading projects...</p>
+      </div>
+    </main>
+  );
+}
+
+export default function DashboardProjectsPage({
+  searchParams,
+}: ProjectsPageProps) {
+  return (
+    <Suspense fallback={<ProjectsLoading />}>
+      <ProjectsContent searchParams={searchParams} />
+    </Suspense>
   );
 }
