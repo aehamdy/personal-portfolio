@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { createProjectSchema } from "@/features/projects/schemas/project.schema";
+import {
+  createProjectSchema,
+  projectSchema,
+} from "@/features/projects/schemas/project.schema";
 
 // -----------------------------------------------------------------------------
 // Mock projects
@@ -1688,7 +1691,9 @@ The project demonstrates component-based frontend development, reusable UI secti
 
 async function seedProjects() {
   // Validate all seed data before connecting to the database.
-  const seedProjectSchema = createProjectSchema;
+  const seedProjectSchema = createProjectSchema.extend({
+    slug: projectSchema.shape.slug,
+  });
 
   const validatedProjects = z.array(seedProjectSchema).parse(mockProjects);
 

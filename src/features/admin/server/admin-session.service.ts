@@ -15,6 +15,7 @@ import {
   isValidAdminSessionToken,
 } from "@/features/admin/utils/admin-auth.utils";
 import { connectToDatabase } from "@/lib/db/connection";
+import { connection } from "next/server";
 
 export async function createAdminSession(
   adminId: Types.ObjectId | string,
@@ -41,6 +42,8 @@ export async function createAdminSession(
 export async function getAdminFromSessionToken(
   token: string,
 ): Promise<AdminIdentity | null> {
+  await connection();
+
   if (!isValidAdminSessionToken(token)) {
     return null;
   }

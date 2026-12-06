@@ -56,8 +56,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: "A project with this slug already exists.",
-          field: "slug",
+          message:
+            "A project with this title could not be assigned a unique URL. Try a different title.",
+          field: "title",
         },
         { status: 409 },
       );

@@ -15,6 +15,12 @@ type ApiError = {
   };
 };
 
+type GalleryImageDraft = {
+  id: string;
+  url: string;
+  alt: string;
+};
+
 const inputClassName =
   "mt-2 h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent";
 
@@ -28,6 +34,18 @@ export default function ProjectForm({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
+  const [thumbnailAlt, setThumbnailAlt] = useState("");
+
+  const [galleryImages, setGalleryImages] = useState<GalleryImageDraft[]>([]);
+
+  function updateGalleryImage(id: string, field: "url" | "alt", value: string) {
+    setGalleryImages((current) =>
+      current.map((image) =>
+        image.id === id ? { ...image, [field]: value } : image,
+      ),
+    );
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,9 +59,21 @@ export default function ProjectForm({
 
     const payload = {
       title: getValue("title"),
-      slug: getValue("slug").toLowerCase(),
       summary: getValue("summary"),
       overview: getValue("overview"),
+      thumbnail: thumbnailUrl.trim()
+        ? {
+            url: thumbnailUrl.trim(),
+            alt: thumbnailAlt.trim(),
+          }
+        : undefined,
+
+      gallery: galleryImages
+        .filter((image) => image.url.trim())
+        .map((image) => ({
+          url: image.url.trim(),
+          alt: image.alt.trim(),
+        })),
       type: getValue("type"),
       role: getValue("role"),
       duration: getValue("duration") || null,
@@ -96,6 +126,7 @@ export default function ProjectForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      {/* Basic Information */}
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <div className="mb-6">
           <h2 className="text-base font-semibold">Basic information</h2>
@@ -114,21 +145,6 @@ export default function ProjectForm({
               placeholder="My awesome project"
               className={inputClassName}
             />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            URL slug
-            <input
-              name="slug"
-              required
-              maxLength={180}
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              placeholder="my-awesome-project"
-              className={inputClassName}
-            />
-            <span className="mt-1 block text-[11px] font-normal text-muted">
-              Lowercase letters, numbers, and hyphens only.
-            </span>
           </label>
 
           <label className="text-xs font-medium text-foreground sm:col-span-2">
@@ -157,6 +173,7 @@ export default function ProjectForm({
         </div>
       </section>
 
+      {/* Project Details */}
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <div className="mb-6">
           <h2 className="text-base font-semibold">Project details</h2>
@@ -232,6 +249,7 @@ export default function ProjectForm({
         </div>
       </section>
 
+      {/* Project Links */}
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <div className="mb-6">
           <h2 className="text-base font-semibold">Project links</h2>
@@ -281,6 +299,157 @@ export default function ProjectForm({
         </div>
       </section>
 
+      {/* Project Images */}
+      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
+        <div className="mb-6">
+          <h2 className="text-base font-semibold">Project images</h2>
+          <p className="mt-1 text-xs text-muted">
+            Add image URLs from Cloudinary or another image hosting provider.
+          </p>
+        </div>
+
+        <div className="space-y-8">
+          {/* Thumbnail */}
+          <div>
+            <h3 className="text-sm font-medium text-foreground">Thumbnail</h3>
+            <p className="mt-1 text-xs text-muted">
+              The main image used in project cards and previews.
+            </p>
+
+            <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <label className="text-xs font-medium text-foreground sm:col-span-2">
+                Image URL
+                <input
+                  type="url"
+                  value={thumbnailUrl}
+                  onChange={(event) => setThumbnailUrl(event.target.value)}
+                  placeholder="https://res.cloudinary.com/..."
+                  className={inputClassName}
+                />
+              </label>
+
+              <label className="text-xs font-medium text-foreground sm:col-span-2">
+                Alternative text
+                <input
+                  type="text"
+                  value={thumbnailAlt}
+                  onChange={(event) => setThumbnailAlt(event.target.value)}
+                  required={Boolean(thumbnailUrl.trim())}
+                  maxLength={300}
+                  placeholder="Describe the project thumbnail"
+                  className={inputClassName}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="border-t border-border" />
+
+          {/* Gallery */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-medium text-foreground">
+                  Gallery images
+                </h3>
+                <p className="mt-1 text-xs text-muted">
+                  Add screenshots and other project visuals.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setGalleryImages((current) => [
+                    ...current,
+                    {
+                      id: crypto.randomUUID(),
+                      url: "",
+                      alt: "",
+                    },
+                  ])
+                }
+                className="h-9 rounded-lg border border-border px-3 text-xs font-medium text-foreground transition hover:bg-surface-hover cursor-pointer"
+              >
+                + Add image
+              </button>
+            </div>
+
+            {galleryImages.length === 0 ? (
+              <p className="mt-4 rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
+                No gallery images added yet.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {galleryImages.map((image, index) => (
+                  <div
+                    key={image.id}
+                    className="rounded-xl border border-border bg-background p-4"
+                  >
+                    <div className="mb-4 flex items-center justify-between">
+                      <span className="text-xs font-medium text-foreground">
+                        Image {index + 1}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGalleryImages((current) =>
+                            current.filter((item) => item.id !== image.id),
+                          )
+                        }
+                        className="text-xs text-red-500 transition hover:text-red-400 cursor-pointer"
+                      >
+                        - Remove
+                      </button>
+                    </div>
+
+                    <div className="grid gap-4">
+                      <label className="text-xs font-medium text-foreground">
+                        Image URL
+                        <input
+                          type="url"
+                          value={image.url}
+                          onChange={(event) =>
+                            updateGalleryImage(
+                              image.id,
+                              "url",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="https://res.cloudinary.com/..."
+                          className={inputClassName}
+                        />
+                      </label>
+
+                      <label className="text-xs font-medium text-foreground">
+                        Alternative text
+                        <input
+                          type="text"
+                          value={image.alt}
+                          onChange={(event) =>
+                            updateGalleryImage(
+                              image.id,
+                              "alt",
+                              event.target.value,
+                            )
+                          }
+                          required={Boolean(image.url.trim())}
+                          maxLength={300}
+                          placeholder="Describe this image"
+                          className={inputClassName}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Color Theme */}
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <div className="mb-6">
           <h2 className="text-base font-semibold">Color theme</h2>
@@ -323,6 +492,7 @@ export default function ProjectForm({
         </p>
       )}
 
+      {/* Action Buttons */}
       <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"

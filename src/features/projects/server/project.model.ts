@@ -13,7 +13,7 @@ const projectImageSchema = new Schema(
     },
     publicId: {
       type: String,
-      required: true,
+      required: false,
     },
     alt: {
       type: String,

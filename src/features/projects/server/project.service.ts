@@ -5,6 +5,7 @@ import {
   Project,
   UpdateProjectInput,
 } from "../types/project.types";
+import { generateProjectSlug } from "../utils/generate-project-slug";
 
 // PUBLIC QUERIES
 export async function getFeaturedProjects(limit = 3) {
@@ -117,6 +118,8 @@ export async function getProjectById(id: string) {
 export async function createProject(data: CreateProjectInput) {
   await connectToDatabase();
 
+  const baseSlug = generateProjectSlug(data.title);
+
   const projectData = {
     ...data,
     ...(data.status === "published" && !data.publishedAt
@@ -124,7 +127,34 @@ export async function createProject(data: CreateProjectInput) {
       : {}),
   };
 
-  return ProjectModel.create(projectData);
+  // Retry with a suffix if the generated slug already exists.
+  // The MongoDB unique index protects against concurrent requests.
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const suffix = attempt === 0 ? "" : `-${attempt + 1}`;
+
+    const slug = `${baseSlug
+      .slice(0, 180 - suffix.length)
+      .replace(/-+$/g, "")}${suffix}`;
+
+    try {
+      return await ProjectModel.create({
+        ...projectData,
+        slug,
+      });
+    } catch (error) {
+      const isDuplicateKeyError =
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === 11000;
+
+      if (!isDuplicateKeyError) {
+        throw error;
+      }
+    }
+  }
+
+  throw new Error("Unable to generate a unique project slug.");
 }
 
 export async function updateProject(id: string, data: UpdateProjectInput) {

@@ -5,8 +5,8 @@ import { z } from "zod";
 // -----------------------------------------------------------------------------
 
 export const projectImageSchema = z.object({
-  url: z.url(),
-  publicId: z.string().trim().min(1),
+  url: z.url({ protocol: /^https?$/ }),
+  publicId: z.string().trim().min(1).optional(),
   alt: z.string().trim().min(1).max(300),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
@@ -173,6 +173,7 @@ export const projectSchema = z.object({
 // MongoDB generates _id, so it must not be required when creating a project.
 export const createProjectSchema = projectSchema.omit({
   _id: true,
+  slug: true,
 });
 
 // Every field is optional during updates, but at least one must be provided.
