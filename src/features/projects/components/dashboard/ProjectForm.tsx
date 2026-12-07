@@ -12,6 +12,7 @@ import ProjectLinksFields from "./project-form/ProjectLinksFields";
 import ProjectImagesFields from "./project-form/ProjectImagesFields";
 
 import type {
+  CollaboratorDraft,
   GalleryImageDraft,
   ProjectImageDraft,
 } from "./project-form/project-form.types";
@@ -23,6 +24,7 @@ import {
   sectionDescriptionClassName,
   sectionTitleClassName,
 } from "./project-form/project-form.styles";
+import ProjectContentFields from "./project-form/ProjectContentFields";
 
 type ProjectFormProps = {
   mode?: "create" | "edit";
@@ -95,6 +97,31 @@ export default function ProjectForm({
       })) ?? [],
   );
 
+  const [tags, setTags] = useState<string[]>(() => initialData?.tags ?? []);
+
+  const [technologies, setTechnologies] = useState<string[]>(
+    () => initialData?.technologies ?? [],
+  );
+
+  const [keyHighlights, setKeyHighlights] = useState<string[]>(
+    () => initialData?.keyHighlights ?? [],
+  );
+
+  const [features, setFeatures] = useState(() => initialData?.features ?? []);
+
+  const [challenges, setChallenges] = useState(
+    () => initialData?.challenges ?? [],
+  );
+
+  const [collaborators, setCollaborators] = useState<CollaboratorDraft[]>(
+    () =>
+      initialData?.collaborators.map((collaborator) => ({
+        name: collaborator.name,
+        role: collaborator.role,
+        url: collaborator.url ?? "",
+      })) ?? [],
+  );
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -151,6 +178,45 @@ export default function ProjectForm({
         secondaryForeground: getValue("secondaryForeground"),
         contrastForeground: getValue("contrastForeground"),
       },
+
+      tags: tags.map((tag) => tag.trim()).filter(Boolean),
+
+      technologies: technologies
+        .map((technology) => technology.trim())
+        .filter(Boolean),
+
+      keyHighlights: keyHighlights
+        .map((highlight) => highlight.trim())
+        .filter(Boolean),
+
+      features: features
+        .filter((feature) => feature.title.trim() || feature.description.trim())
+        .map((feature) => ({
+          title: feature.title.trim(),
+          description: feature.description.trim(),
+        })),
+
+      challenges: challenges
+        .filter(
+          (challenge) => challenge.problem.trim() || challenge.solution.trim(),
+        )
+        .map((challenge) => ({
+          problem: challenge.problem.trim(),
+          solution: challenge.solution.trim(),
+        })),
+
+      collaborators: collaborators
+        .filter(
+          (collaborator) =>
+            collaborator.name.trim() ||
+            collaborator.role.trim() ||
+            collaborator.url.trim(),
+        )
+        .map((collaborator) => ({
+          name: collaborator.name.trim(),
+          role: collaborator.role.trim(),
+          url: collaborator.url.trim() || null,
+        })),
     };
 
     try {
@@ -172,6 +238,7 @@ export default function ProjectForm({
       };
 
       if (!response.ok) {
+        console.log("Project creation validation response:", result);
         const fieldErrors = Object.values(
           result.errors?.fieldErrors ?? {},
         ).flat();
@@ -213,6 +280,21 @@ export default function ProjectForm({
         setThumbnailEnabled={setThumbnailEnabled}
         galleryImages={galleryImages}
         setGalleryImages={setGalleryImages}
+      />
+
+      <ProjectContentFields
+        tags={tags}
+        setTags={setTags}
+        technologies={technologies}
+        setTechnologies={setTechnologies}
+        keyHighlights={keyHighlights}
+        setKeyHighlights={setKeyHighlights}
+        features={features}
+        setFeatures={setFeatures}
+        challenges={challenges}
+        setChallenges={setChallenges}
+        collaborators={collaborators}
+        setCollaborators={setCollaborators}
       />
 
       <section className={sectionClassName}>
