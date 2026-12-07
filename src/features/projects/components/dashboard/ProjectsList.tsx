@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import type { Project } from "@/features/projects/types/project.types";
+import DeleteProjectButton from "./DeleteProjectButton";
 
 type ProjectsListProps = {
   projects: Project[];
@@ -134,6 +135,11 @@ export default function ProjectsList({ projects }: ProjectsListProps) {
                   View
                 </Link>
               )}
+
+              <DeleteProjectButton
+                projectId={String(project._id)}
+                projectTitle={project.title}
+              />
             </div>
           </article>
         ))}
