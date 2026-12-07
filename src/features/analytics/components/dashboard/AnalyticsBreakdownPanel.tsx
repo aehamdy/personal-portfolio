@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import type { DistributionItem } from "../../types/analytics-dashboard.types";
-import { formatCountryName } from "../../utils/format-analytics-location";
 
 interface AnalyticsBreakdownPanelProps {
   title: string;
@@ -11,6 +10,7 @@ interface AnalyticsBreakdownPanelProps {
   tabs: {
     label: string;
     items: DistributionItem[];
+    formatLabel?: (label: string) => string;
   }[];
 }
 
@@ -22,8 +22,6 @@ export default function AnalyticsBreakdownPanel({
   const [activeTab, setActiveTab] = useState(0);
 
   const currentTab = tabs[activeTab] ?? tabs[0];
-
-  const maxCount = Math.max(...currentTab.items.map((item) => item.count), 1);
 
   return (
     <section className="rounded-2xl border border-white/10 bg-white/3 p-5 sm:p-6">
@@ -40,7 +38,7 @@ export default function AnalyticsBreakdownPanel({
               type="button"
               onClick={() => setActiveTab(index)}
               className={[
-                "rounded-md px-3 py-1.5 text-xs transition-colors",
+                "rounded-md px-3 py-1.5 text-xs transition-colors cursor-pointer",
                 activeTab === index
                   ? "bg-white/15 text-white"
                   : "text-white/45 hover:text-white/80",
@@ -59,22 +57,24 @@ export default function AnalyticsBreakdownPanel({
       ) : (
         <div className="mt-7 space-y-5">
           {currentTab.items.map((item, index) => {
-            const country = formatCountryName(item.label);
+            const displayLabel =
+              currentTab.formatLabel?.(item.label) ?? item.label;
 
             return (
               <div key={`${item.label}-${index}`}>
                 <div className="mb-2 flex items-center justify-between gap-4">
                   <span
                     className="min-w-0 truncate text-sm text-white/75"
-                    title={country}
+                    title={displayLabel}
                   >
-                    {country}
+                    {displayLabel}
                   </span>
 
                   <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">
                     <span className="text-white/65">
                       {item.count.toLocaleString()}
                     </span>
+
                     <span className="w-12 text-right text-white/35">
                       {item.percentage}%
                     </span>
