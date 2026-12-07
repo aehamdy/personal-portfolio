@@ -144,7 +144,7 @@ export const projectSchema = z.object({
   colorTheme: projectColorThemeSchema,
   collaborators: z.array(projectCollaboratorSchema).default([]),
 
-  thumbnail: projectImageSchema.optional(),
+  thumbnail: projectImageSchema.nullable().optional(),
   gallery: z.array(projectImageSchema).default([]),
 
   slug: z

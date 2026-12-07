@@ -2,8 +2,27 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+
 import type { SerializedProject } from "@/features/projects/types/project.types";
 import ROUTES from "@/config/routes";
+
+import ProjectBasicFields from "./project-form/ProjectBasicFields";
+import ProjectPublishingFields from "./project-form/ProjectPublishingFields";
+import ProjectLinksFields from "./project-form/ProjectLinksFields";
+import ProjectImagesFields from "./project-form/ProjectImagesFields";
+
+import type {
+  GalleryImageDraft,
+  ProjectImageDraft,
+} from "./project-form/project-form.types";
+
+import {
+  fieldLabelClassName,
+  inputClassName,
+  sectionClassName,
+  sectionDescriptionClassName,
+  sectionTitleClassName,
+} from "./project-form/project-form.styles";
 
 type ProjectFormProps = {
   mode?: "create" | "edit";
@@ -19,17 +38,36 @@ type ApiError = {
   };
 };
 
-type GalleryImageDraft = {
-  id: string;
-  url: string;
-  alt: string;
-};
+function createImageDraft(
+  image:
+    | {
+        url: string;
+        publicId?: string;
+        alt: string;
+        width?: number;
+        height?: number;
+      }
+    | null
+    | undefined,
+): ProjectImageDraft {
+  return {
+    url: image?.url ?? "",
+    publicId: image?.publicId ?? "",
+    alt: image?.alt ?? "",
+    width: image?.width?.toString() ?? "",
+    height: image?.height?.toString() ?? "",
+  };
+}
 
-const inputClassName =
-  "mt-2 h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent";
+function parseDimension(value: string): number | undefined {
+  if (!value.trim()) {
+    return undefined;
+  }
 
-const textareaClassName =
-  "mt-2 min-h-32 w-full resize-y rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent";
+  const number = Number(value);
+
+  return Number.isInteger(number) && number > 0 ? number : undefined;
+}
 
 export default function ProjectForm({
   mode = "create",
@@ -41,29 +79,21 @@ export default function ProjectForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const [thumbnailUrl, setThumbnailUrl] = useState(
-    initialData?.thumbnail?.url ?? "",
+  const [thumbnailEnabled, setThumbnailEnabled] = useState(
+    Boolean(initialData?.thumbnail),
   );
-  const [thumbnailAlt, setThumbnailAlt] = useState(
-    initialData?.thumbnail?.alt ?? "",
+
+  const [thumbnail, setThumbnail] = useState<ProjectImageDraft>(() =>
+    createImageDraft(initialData?.thumbnail),
   );
 
   const [galleryImages, setGalleryImages] = useState<GalleryImageDraft[]>(
     () =>
-      initialData?.gallery.map((image) => ({
-        id: crypto.randomUUID(),
-        url: image.url,
-        alt: image.alt,
+      initialData?.gallery.map((image, index) => ({
+        ...createImageDraft(image),
+        id: `existing-${index}`,
       })) ?? [],
   );
-
-  function updateGalleryImage(id: string, field: "url" | "alt", value: string) {
-    setGalleryImages((current) =>
-      current.map((image) =>
-        image.id === id ? { ...image, [field]: value } : image,
-      ),
-    );
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,35 +105,45 @@ export default function ProjectForm({
 
     const getValue = (name: string) => String(formData.get(name) ?? "").trim();
 
+    const toImagePayload = (image: ProjectImageDraft) => ({
+      url: image.url.trim(),
+      alt: image.alt.trim(),
+      ...(image.publicId.trim() ? { publicId: image.publicId.trim() } : {}),
+      ...(parseDimension(image.width)
+        ? { width: parseDimension(image.width) }
+        : {}),
+      ...(parseDimension(image.height)
+        ? { height: parseDimension(image.height) }
+        : {}),
+    });
+
     const payload = {
       title: getValue("title"),
       summary: getValue("summary"),
       overview: getValue("overview"),
-      thumbnail: thumbnailUrl.trim()
-        ? {
-            url: thumbnailUrl.trim(),
-            alt: thumbnailAlt.trim(),
-          }
-        : undefined,
 
-      gallery: galleryImages
-        .filter((image) => image.url.trim())
-        .map((image) => ({
-          url: image.url.trim(),
-          alt: image.alt.trim(),
-        })),
       type: getValue("type"),
       role: getValue("role"),
       duration: getValue("duration") || null,
+
+      order: Number(getValue("order") || 0),
       status: getValue("status"),
       isFeatured: formData.get("isFeatured") === "on",
       isCompleted: formData.get("isCompleted") === "on",
+
       links: {
         liveDemo: getValue("liveDemo") || null,
         sourceCode: getValue("sourceCode") || null,
         design: getValue("design") || null,
         other: getValue("other") || null,
       },
+
+      thumbnail: thumbnailEnabled ? toImagePayload(thumbnail) : null,
+
+      gallery: galleryImages
+        .filter((image) => image.url.trim())
+        .map(toImagePayload),
+
       colorTheme: {
         accent: getValue("accent"),
         background: getValue("background"),
@@ -132,10 +172,19 @@ export default function ProjectForm({
       };
 
       if (!response.ok) {
+        const fieldErrors = Object.values(
+          result.errors?.fieldErrors ?? {},
+        ).flat();
+
         setError(
-          result.message ||
-            `Something went wrong while ${mode === "edit" ? "updating" : "creating"} the project.`,
+          fieldErrors.length > 0
+            ? fieldErrors.join(" ")
+            : result.message ||
+                `Something went wrong while ${
+                  mode === "edit" ? "updating" : "creating"
+                } the project.`,
         );
+
         return;
       }
 
@@ -150,345 +199,26 @@ export default function ProjectForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      {/* Basic Information */}
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
+      <ProjectBasicFields initialData={initialData} />
+
+      <ProjectPublishingFields initialData={initialData} />
+
+      <ProjectLinksFields initialData={initialData} />
+
+      <ProjectImagesFields
+        initialData={initialData}
+        thumbnail={thumbnail}
+        setThumbnail={setThumbnail}
+        thumbnailEnabled={thumbnailEnabled}
+        setThumbnailEnabled={setThumbnailEnabled}
+        galleryImages={galleryImages}
+        setGalleryImages={setGalleryImages}
+      />
+
+      <section className={sectionClassName}>
         <div className="mb-6">
-          <h2 className="text-base font-semibold">Basic information</h2>
-          <p className="mt-1 text-xs text-muted">
-            The project&apos;s identity and public-facing content.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="text-xs font-medium text-foreground">
-            Project title
-            <input
-              name="title"
-              required
-              maxLength={150}
-              defaultValue={initialData?.title ?? ""}
-              placeholder="My awesome project"
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground sm:col-span-2">
-            Summary
-            <textarea
-              name="summary"
-              required
-              maxLength={300}
-              rows={2}
-              defaultValue={initialData?.summary ?? ""}
-              placeholder="A short introduction to the project..."
-              className={textareaClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground sm:col-span-2">
-            Overview
-            <textarea
-              name="overview"
-              required
-              maxLength={3000}
-              rows={5}
-              defaultValue={initialData?.overview ?? ""}
-              placeholder="Describe the project, its purpose, and what you built..."
-              className={textareaClassName}
-            />
-          </label>
-        </div>
-      </section>
-
-      {/* Project Details */}
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <div className="mb-6">
-          <h2 className="text-base font-semibold">Project details</h2>
-          <p className="mt-1 text-xs text-muted">
-            Define your contribution and the project&apos;s status.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="text-xs font-medium text-foreground">
-            Project type
-            <input
-              name="type"
-              required
-              defaultValue={initialData?.type ?? ""}
-              placeholder="Web Application"
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            Your role
-            <input
-              name="role"
-              required
-              maxLength={100}
-              defaultValue={initialData?.role ?? ""}
-              placeholder="Full-Stack Developer"
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            Duration
-            <input
-              name="duration"
-              maxLength={100}
-              defaultValue={initialData?.duration ?? ""}
-              placeholder="2 weeks"
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            Publication status
-            <select
-              name="status"
-              defaultValue={initialData?.status ?? "draft"}
-              className={inputClassName}
-            >
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-6">
-          <label className="flex items-center gap-2 text-xs text-foreground">
-            <input
-              type="checkbox"
-              name="isFeatured"
-              defaultChecked={initialData?.isFeatured ?? false}
-              className="size-4 accent-accent"
-            />
-            Featured project
-          </label>
-
-          <label className="flex items-center gap-2 text-xs text-foreground">
-            <input
-              type="checkbox"
-              name="isCompleted"
-              defaultChecked={initialData?.isCompleted ?? true}
-              className="size-4 accent-accent"
-            />
-            Completed project
-          </label>
-        </div>
-      </section>
-
-      {/* Project Links */}
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <div className="mb-6">
-          <h2 className="text-base font-semibold">Project links</h2>
-          <p className="mt-1 text-xs text-muted">All links are optional.</p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <label className="text-xs font-medium text-foreground">
-            Live demo
-            <input
-              name="liveDemo"
-              type="url"
-              defaultValue={initialData?.links.liveDemo ?? ""}
-              placeholder="https://example.com"
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            Source code
-            <input
-              name="sourceCode"
-              type="url"
-              defaultValue={initialData?.links.sourceCode ?? ""}
-              placeholder="https://github.com/..."
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            Design
-            <input
-              name="design"
-              type="url"
-              defaultValue={initialData?.links.design ?? ""}
-              placeholder="https://figma.com/..."
-              className={inputClassName}
-            />
-          </label>
-
-          <label className="text-xs font-medium text-foreground">
-            Other link
-            <input
-              name="other"
-              type="url"
-              defaultValue={initialData?.links.other ?? ""}
-              placeholder="https://example.com"
-              className={inputClassName}
-            />
-          </label>
-        </div>
-      </section>
-
-      {/* Project Images */}
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <div className="mb-6">
-          <h2 className="text-base font-semibold">Project images</h2>
-          <p className="mt-1 text-xs text-muted">
-            Add image URLs from Cloudinary or another image hosting provider.
-          </p>
-        </div>
-
-        <div className="space-y-8">
-          {/* Thumbnail */}
-          <div>
-            <h3 className="text-sm font-medium text-foreground">Thumbnail</h3>
-            <p className="mt-1 text-xs text-muted">
-              The main image used in project cards and previews.
-            </p>
-
-            <div className="mt-4 grid gap-5 sm:grid-cols-2">
-              <label className="text-xs font-medium text-foreground sm:col-span-2">
-                Image URL
-                <input
-                  type="url"
-                  value={thumbnailUrl}
-                  onChange={(event) => setThumbnailUrl(event.target.value)}
-                  placeholder="https://res.cloudinary.com/..."
-                  className={inputClassName}
-                />
-              </label>
-
-              <label className="text-xs font-medium text-foreground sm:col-span-2">
-                Alternative text
-                <input
-                  type="text"
-                  value={thumbnailAlt}
-                  onChange={(event) => setThumbnailAlt(event.target.value)}
-                  required={Boolean(thumbnailUrl.trim())}
-                  maxLength={300}
-                  placeholder="Describe the project thumbnail"
-                  className={inputClassName}
-                />
-              </label>
-            </div>
-          </div>
-
-          <div className="border-t border-border" />
-
-          {/* Gallery */}
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-medium text-foreground">
-                  Gallery images
-                </h3>
-                <p className="mt-1 text-xs text-muted">
-                  Add screenshots and other project visuals.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setGalleryImages((current) => [
-                    ...current,
-                    {
-                      id: crypto.randomUUID(),
-                      url: "",
-                      alt: "",
-                    },
-                  ])
-                }
-                className="h-9 rounded-lg border border-border px-3 text-xs font-medium text-foreground transition hover:bg-surface-hover cursor-pointer"
-              >
-                + Add image
-              </button>
-            </div>
-
-            {galleryImages.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
-                No gallery images added yet.
-              </p>
-            ) : (
-              <div className="mt-4 space-y-4">
-                {galleryImages.map((image, index) => (
-                  <div
-                    key={image.id}
-                    className="rounded-xl border border-border bg-background p-4"
-                  >
-                    <div className="mb-4 flex items-center justify-between">
-                      <span className="text-xs font-medium text-foreground">
-                        Image {index + 1}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGalleryImages((current) =>
-                            current.filter((item) => item.id !== image.id),
-                          )
-                        }
-                        className="text-xs text-red-500 transition hover:text-red-400 cursor-pointer"
-                      >
-                        - Remove
-                      </button>
-                    </div>
-
-                    <div className="grid gap-4">
-                      <label className="text-xs font-medium text-foreground">
-                        Image URL
-                        <input
-                          type="url"
-                          value={image.url}
-                          onChange={(event) =>
-                            updateGalleryImage(
-                              image.id,
-                              "url",
-                              event.target.value,
-                            )
-                          }
-                          placeholder="https://res.cloudinary.com/..."
-                          className={inputClassName}
-                        />
-                      </label>
-
-                      <label className="text-xs font-medium text-foreground">
-                        Alternative text
-                        <input
-                          type="text"
-                          value={image.alt}
-                          onChange={(event) =>
-                            updateGalleryImage(
-                              image.id,
-                              "alt",
-                              event.target.value,
-                            )
-                          }
-                          required={Boolean(image.url.trim())}
-                          maxLength={300}
-                          placeholder="Describe this image"
-                          className={inputClassName}
-                        />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Color Theme */}
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <div className="mb-6">
-          <h2 className="text-base font-semibold">Color theme</h2>
-          <p className="mt-1 text-xs text-muted">
+          <h2 className={sectionTitleClassName}>Color theme</h2>
+          <p className={sectionDescriptionClassName}>
             These colors are used by the public project details page.
           </p>
         </div>
@@ -499,11 +229,13 @@ export default function ProjectForm({
             label="Accent"
             defaultValue={initialData?.colorTheme.accent ?? "#3f52c8"}
           />
+
           <ColorField
             name="background"
             label="Background"
             defaultValue={initialData?.colorTheme.background ?? "#111111"}
           />
+
           <ColorField
             name="primaryForeground"
             label="Primary foreground"
@@ -511,6 +243,7 @@ export default function ProjectForm({
               initialData?.colorTheme.primaryForeground ?? "#ffffff"
             }
           />
+
           <ColorField
             name="secondaryForeground"
             label="Secondary foreground"
@@ -518,6 +251,7 @@ export default function ProjectForm({
               initialData?.colorTheme.secondaryForeground ?? "#b0b0b0"
             }
           />
+
           <ColorField
             name="contrastForeground"
             label="Contrast foreground"
@@ -537,7 +271,6 @@ export default function ProjectForm({
         </p>
       )}
 
-      {/* Action Buttons */}
       <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
@@ -574,18 +307,23 @@ function ColorField({
   label: string;
   defaultValue: string;
 }) {
+  const [value, setValue] = useState(defaultValue);
+
   return (
-    <label className="text-xs font-medium text-foreground">
+    <label className={fieldLabelClassName}>
       {label}
+
       <div className="mt-2 flex h-11 items-center gap-3 rounded-xl border border-border bg-background px-3">
         <input
           type="color"
           name={name}
-          defaultValue={defaultValue}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
           aria-label={label}
           className="size-7 cursor-pointer rounded-md border-0 bg-transparent p-0"
         />
-        <span className="text-xs text-muted">{defaultValue}</span>
+
+        <span className="text-xs text-muted">{value.toUpperCase()}</span>
       </div>
     </label>
   );
