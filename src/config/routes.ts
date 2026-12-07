@@ -5,6 +5,7 @@ const ROUTES = {
   contact: "/contact",
   login: "/dashboard/login",
   overview: "/dashboard/overview",
+  dashboardProjects: "/dashboard/projects",
   createNewProject: "/dashboard/projects/new",
 } as const;
 

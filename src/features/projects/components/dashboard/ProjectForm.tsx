@@ -2,8 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import type { SerializedProject } from "@/features/projects/types/project.types";
+import ROUTES from "@/config/routes";
 
 type ProjectFormProps = {
+  mode?: "create" | "edit";
+  initialData?: SerializedProject;
   submitLabel?: string;
 };
 
@@ -28,16 +32,30 @@ const textareaClassName =
   "mt-2 min-h-32 w-full resize-y rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent";
 
 export default function ProjectForm({
-  submitLabel = "Create project",
+  mode = "create",
+  initialData,
+  submitLabel,
 }: ProjectFormProps) {
   const router = useRouter();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [thumbnailUrl, setThumbnailUrl] = useState("");
-  const [thumbnailAlt, setThumbnailAlt] = useState("");
 
-  const [galleryImages, setGalleryImages] = useState<GalleryImageDraft[]>([]);
+  const [thumbnailUrl, setThumbnailUrl] = useState(
+    initialData?.thumbnail?.url ?? "",
+  );
+  const [thumbnailAlt, setThumbnailAlt] = useState(
+    initialData?.thumbnail?.alt ?? "",
+  );
+
+  const [galleryImages, setGalleryImages] = useState<GalleryImageDraft[]>(
+    () =>
+      initialData?.gallery.map((image) => ({
+        id: crypto.randomUUID(),
+        url: image.url,
+        alt: image.alt,
+      })) ?? [],
+  );
 
   function updateGalleryImage(id: string, field: "url" | "alt", value: string) {
     setGalleryImages((current) =>
@@ -96,8 +114,13 @@ export default function ProjectForm({
     };
 
     try {
-      const response = await fetch("/api/v1/admin/projects", {
-        method: "POST",
+      const endpoint =
+        mode === "edit"
+          ? `/api/v1/admin/projects/${initialData?._id}`
+          : "/api/v1/admin/projects";
+
+      const response = await fetch(endpoint, {
+        method: mode === "edit" ? "PATCH" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
@@ -110,12 +133,13 @@ export default function ProjectForm({
 
       if (!response.ok) {
         setError(
-          result.message || "Something went wrong while creating the project.",
+          result.message ||
+            `Something went wrong while ${mode === "edit" ? "updating" : "creating"} the project.`,
         );
         return;
       }
 
-      router.push("/dashboard/projects");
+      router.push(ROUTES.dashboardProjects);
       router.refresh();
     } catch {
       setError("Unable to connect to the server. Please try again.");
@@ -142,6 +166,7 @@ export default function ProjectForm({
               name="title"
               required
               maxLength={150}
+              defaultValue={initialData?.title ?? ""}
               placeholder="My awesome project"
               className={inputClassName}
             />
@@ -154,6 +179,7 @@ export default function ProjectForm({
               required
               maxLength={300}
               rows={2}
+              defaultValue={initialData?.summary ?? ""}
               placeholder="A short introduction to the project..."
               className={textareaClassName}
             />
@@ -166,6 +192,7 @@ export default function ProjectForm({
               required
               maxLength={3000}
               rows={5}
+              defaultValue={initialData?.overview ?? ""}
               placeholder="Describe the project, its purpose, and what you built..."
               className={textareaClassName}
             />
@@ -188,6 +215,7 @@ export default function ProjectForm({
             <input
               name="type"
               required
+              defaultValue={initialData?.type ?? ""}
               placeholder="Web Application"
               className={inputClassName}
             />
@@ -199,6 +227,7 @@ export default function ProjectForm({
               name="role"
               required
               maxLength={100}
+              defaultValue={initialData?.role ?? ""}
               placeholder="Full-Stack Developer"
               className={inputClassName}
             />
@@ -209,6 +238,7 @@ export default function ProjectForm({
             <input
               name="duration"
               maxLength={100}
+              defaultValue={initialData?.duration ?? ""}
               placeholder="2 weeks"
               className={inputClassName}
             />
@@ -218,7 +248,7 @@ export default function ProjectForm({
             Publication status
             <select
               name="status"
-              defaultValue="draft"
+              defaultValue={initialData?.status ?? "draft"}
               className={inputClassName}
             >
               <option value="draft">Draft</option>
@@ -232,6 +262,7 @@ export default function ProjectForm({
             <input
               type="checkbox"
               name="isFeatured"
+              defaultChecked={initialData?.isFeatured ?? false}
               className="size-4 accent-accent"
             />
             Featured project
@@ -241,7 +272,7 @@ export default function ProjectForm({
             <input
               type="checkbox"
               name="isCompleted"
-              defaultChecked
+              defaultChecked={initialData?.isCompleted ?? true}
               className="size-4 accent-accent"
             />
             Completed project
@@ -262,6 +293,7 @@ export default function ProjectForm({
             <input
               name="liveDemo"
               type="url"
+              defaultValue={initialData?.links.liveDemo ?? ""}
               placeholder="https://example.com"
               className={inputClassName}
             />
@@ -272,6 +304,7 @@ export default function ProjectForm({
             <input
               name="sourceCode"
               type="url"
+              defaultValue={initialData?.links.sourceCode ?? ""}
               placeholder="https://github.com/..."
               className={inputClassName}
             />
@@ -282,6 +315,7 @@ export default function ProjectForm({
             <input
               name="design"
               type="url"
+              defaultValue={initialData?.links.design ?? ""}
               placeholder="https://figma.com/..."
               className={inputClassName}
             />
@@ -292,6 +326,7 @@ export default function ProjectForm({
             <input
               name="other"
               type="url"
+              defaultValue={initialData?.links.other ?? ""}
               placeholder="https://example.com"
               className={inputClassName}
             />
@@ -459,26 +494,36 @@ export default function ProjectForm({
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <ColorField name="accent" label="Accent" defaultValue="#3f52c8" />
+          <ColorField
+            name="accent"
+            label="Accent"
+            defaultValue={initialData?.colorTheme.accent ?? "#3f52c8"}
+          />
           <ColorField
             name="background"
             label="Background"
-            defaultValue="#111111"
+            defaultValue={initialData?.colorTheme.background ?? "#111111"}
           />
           <ColorField
             name="primaryForeground"
             label="Primary foreground"
-            defaultValue="#ffffff"
+            defaultValue={
+              initialData?.colorTheme.primaryForeground ?? "#ffffff"
+            }
           />
           <ColorField
             name="secondaryForeground"
             label="Secondary foreground"
-            defaultValue="#b0b0b0"
+            defaultValue={
+              initialData?.colorTheme.secondaryForeground ?? "#b0b0b0"
+            }
           />
           <ColorField
             name="contrastForeground"
             label="Contrast foreground"
-            defaultValue="#111111"
+            defaultValue={
+              initialData?.colorTheme.contrastForeground ?? "#111111"
+            }
           />
         </div>
       </section>
@@ -496,7 +541,7 @@ export default function ProjectForm({
       <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
-          onClick={() => router.push("/dashboard/projects")}
+          onClick={() => router.push(ROUTES.dashboardProjects)}
           disabled={isSubmitting}
           className="h-11 rounded-xl border border-border px-5 text-sm font-medium text-muted transition hover:bg-surface-hover hover:text-foreground disabled:opacity-50 cursor-pointer"
         >
@@ -508,7 +553,12 @@ export default function ProjectForm({
           disabled={isSubmitting}
           className="h-11 rounded-xl bg-foreground px-6 text-sm font-medium text-background transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
-          {isSubmitting ? "Creating..." : submitLabel}
+          {isSubmitting
+            ? mode === "edit"
+              ? "Saving..."
+              : "Creating..."
+            : (submitLabel ??
+              (mode === "edit" ? "Save changes" : "Create project"))}
         </button>
       </div>
     </form>
