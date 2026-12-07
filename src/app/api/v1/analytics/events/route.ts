@@ -24,13 +24,13 @@ import { getSafePagePath } from "@/features/analytics/utils/analytics.utils";
 import type {
   AnalyticsDevice,
   AnalyticsEventName,
-  AnalyticsLocation,
 } from "@/features/analytics/types/analytics.types";
 import {
   getAnalyticsCookieTokens,
   setAnalyticsSessionCookie,
   setAnalyticsVisitorCookie,
 } from "@/features/analytics/server/analytics-cookie.service";
+import { getLocationFromRequest } from "@/features/analytics/server/analytics-location.service";
 
 // -----------------------------------------------------------------------------
 // Request validation
@@ -196,50 +196,6 @@ function getDeviceFromUserAgent(
     viewportWidth: measurements.viewportWidth ?? null,
     viewportHeight: measurements.viewportHeight ?? null,
     pixelRatio: measurements.pixelRatio ?? null,
-  };
-}
-
-// -----------------------------------------------------------------------------
-// Location information
-// -----------------------------------------------------------------------------
-
-function sanitizeLocationHeader(value: string | null): string | null {
-  if (!value) {
-    return null;
-  }
-
-  let normalized = value;
-
-  try {
-    normalized = decodeURIComponent(value);
-  } catch {
-    // Keep the original value when it is not valid URI encoding.
-  }
-
-  normalized = normalized
-    .replace(/[\u0000-\u001F\u007F]/g, "")
-    .trim()
-    .slice(0, ANALYTICS_CONFIG.MAX_LOCATION_FIELD_LENGTH);
-
-  return normalized || null;
-}
-
-function getLocationFromRequest(request: NextRequest): AnalyticsLocation {
-  const countryHeader = sanitizeLocationHeader(
-    request.headers.get("x-vercel-ip-country"),
-  );
-
-  const countryCode =
-    countryHeader && /^[A-Za-z]{2}$/.test(countryHeader)
-      ? countryHeader.toUpperCase()
-      : null;
-
-  return {
-    countryCode,
-    region: sanitizeLocationHeader(
-      request.headers.get("x-vercel-ip-country-region"),
-    ),
-    city: sanitizeLocationHeader(request.headers.get("x-vercel-ip-city")),
   };
 }
 
@@ -456,7 +412,7 @@ export async function POST(request: NextRequest) {
       parsed.data.device,
     );
 
-    const location = getLocationFromRequest(request);
+    const location = getLocationFromRequest(request.headers);
 
     // Both Basic and Full analytics use sessions.
     // Only Full sessions have a persistent visitorId.

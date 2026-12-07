@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { DistributionItem } from "../../types/analytics-dashboard.types";
+import { formatCountryName } from "../../utils/format-analytics-location";
 
 interface AnalyticsBreakdownPanelProps {
   title: string;
@@ -57,37 +58,41 @@ export default function AnalyticsBreakdownPanel({
         </p>
       ) : (
         <div className="mt-7 space-y-5">
-          {currentTab.items.map((item, index) => (
-            <div key={`${item.label}-${index}`}>
-              <div className="mb-2 flex items-center justify-between gap-4">
-                <span
-                  className="min-w-0 truncate text-sm text-white/75"
-                  title={item.label}
-                >
-                  {item.label}
-                </span>
+          {currentTab.items.map((item, index) => {
+            const country = formatCountryName(item.label);
 
-                <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">
-                  <span className="text-white/65">
-                    {item.count.toLocaleString()}
+            return (
+              <div key={`${item.label}-${index}`}>
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <span
+                    className="min-w-0 truncate text-sm text-white/75"
+                    title={country}
+                  >
+                    {country}
                   </span>
-                  <span className="w-12 text-right text-white/35">
-                    {item.percentage}%
-                  </span>
+
+                  <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">
+                    <span className="text-white/65">
+                      {item.count.toLocaleString()}
+                    </span>
+                    <span className="w-12 text-right text-white/35">
+                      {item.percentage}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-white/70 transition-all"
+                    style={{
+                      width: `${Math.min(item.percentage, 100)}%`,
+                      minWidth: item.count > 0 ? "2px" : "0",
+                    }}
+                  />
                 </div>
               </div>
-
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-white/70 transition-all"
-                  style={{
-                    width: `${Math.min(item.percentage, 100)}%`,
-                    minWidth: item.count > 0 ? "2px" : "0",
-                  }}
-                />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>
