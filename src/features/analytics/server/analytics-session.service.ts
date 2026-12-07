@@ -43,6 +43,37 @@ interface GetOrCreateSessionResult {
 
 const SESSION_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
+async function enrichSessionLocation(
+  sessionId: AnalyticsSessionDocument["_id"],
+  currentLocation: AnalyticsLocation,
+  incomingLocation: AnalyticsLocation,
+): Promise<void> {
+  const fields = ["countryCode", "region", "city"] as const;
+
+  await Promise.all(
+    fields.map(async (field) => {
+      const currentValue = currentLocation[field];
+      const incomingValue = incomingLocation[field];
+
+      if (currentValue || !incomingValue) {
+        return;
+      }
+
+      await AnalyticsSessionModel.updateOne(
+        {
+          _id: sessionId,
+          [`location.${field}`]: null,
+        },
+        {
+          $set: {
+            [`location.${field}`]: incomingValue,
+          },
+        },
+      ).exec();
+    }),
+  );
+}
+
 export async function getOrCreateAnalyticsSession({
   sessionToken,
   visitorId,
@@ -78,7 +109,11 @@ export async function getOrCreateAnalyticsSession({
         ANALYTICS_CONFIG.SESSION_TIMEOUT_MS;
 
       if (!isExpired && !existingSession.endedAt) {
-        // Activity is updated only after successful event insertion.
+        await enrichSessionLocation(
+          existingSession._id,
+          existingSession.location,
+          location,
+        );
         return {
           session: existingSession,
           sessionToken: validSessionToken,
