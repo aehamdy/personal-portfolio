@@ -34,6 +34,10 @@ interface AnalyticsConsentContextValue {
 const AnalyticsConsentContext =
   createContext<AnalyticsConsentContextValue | null>(null);
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 async function saveAnalyticsPreference(analyticsLevel: ActiveAnalyticsLevel) {
   const response = await fetch("/api/v1/analytics/consent", {
     method: "POST",
@@ -51,9 +55,9 @@ async function saveAnalyticsPreference(analyticsLevel: ActiveAnalyticsLevel) {
     throw new Error("Unable to save analytics preferences.");
   }
 
-  const data = await response.json();
+  const data: unknown = await response.json();
 
-  if (data.analyticsLevel !== analyticsLevel) {
+  if (!isRecord(data) || data.analyticsLevel !== analyticsLevel) {
     throw new Error("The server did not confirm the requested preference.");
   }
 }
@@ -83,7 +87,11 @@ export function AnalyticsConsentProvider({
           throw new Error("Unable to load analytics preferences.");
         }
 
-        const data = await response.json();
+        const data: unknown = await response.json();
+
+        if (!isRecord(data)) {
+          throw new Error("Invalid analytics preferences response.");
+        }
 
         const analyticsLevel: ActiveAnalyticsLevel =
           data.analyticsLevel === "full" || data.analyticsLevel === "disabled"
@@ -155,9 +163,9 @@ export function AnalyticsConsentProvider({
         throw new Error("Unable to disable analytics.");
       }
 
-      const data = await response.json();
+      const data: unknown = await response.json();
 
-      if (data.analyticsLevel !== "disabled") {
+      if (!isRecord(data) || data.analyticsLevel !== "disabled") {
         throw new Error("The server did not confirm Disabled.");
       }
 

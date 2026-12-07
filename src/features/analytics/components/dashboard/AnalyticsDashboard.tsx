@@ -10,6 +10,7 @@ import AnalyticsMetricCard from "./AnalyticsMetricCard";
 import AnalyticsBreakdownPanel from "./AnalyticsBreakdownPanel";
 import PageViewsChart from "./PageViewsChart";
 import TopPagesList from "./TopPagesList";
+import { formatCountryName } from "../../utils/format-analytics-location";
 
 interface AnalyticsDashboardProps {
   overview: AnalyticsDashboardOverview;
@@ -418,9 +419,19 @@ export default function AnalyticsDashboard({
           title="Visitor locations"
           description="Location data available from the visitor's session"
           tabs={[
-            { label: "Countries", items: geography.countries },
-            { label: "Regions", items: geography.regions },
-            { label: "Cities", items: geography.cities },
+            {
+              label: "Countries",
+              items: geography.countries,
+              formatLabel: formatCountryName,
+            },
+            {
+              label: "Regions",
+              items: geography.regions,
+            },
+            {
+              label: "Cities",
+              items: geography.cities,
+            },
           ]}
         />
       </section>

@@ -44,10 +44,18 @@ export default function AdminLoginForm() {
         }),
       });
 
-      const result: LoginResponse = await response.json().catch(() => ({}));
+      const result: unknown = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setError(result.error ?? "Unable to log in. Please try again.");
+        const errorMessage =
+          typeof result === "object" &&
+          result !== null &&
+          "error" in result &&
+          typeof result.error === "string"
+            ? result.error
+            : "Unable to log in. Please try again.";
+
+        setError(errorMessage);
         return;
       }
 

@@ -25,11 +25,17 @@ export default function DashboardLogoutButton() {
       });
 
       if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
+        const result: unknown = await response.json().catch(() => null);
 
-        throw new Error(
-          result.error ?? "Unable to sign out. Please try again.",
-        );
+        const errorMessage =
+          typeof result === "object" &&
+          result !== null &&
+          "error" in result &&
+          typeof result.error === "string"
+            ? result.error
+            : "Unable to sign out. Please try again.";
+
+        throw new Error(errorMessage);
       }
 
       router.replace("/dashboard/login");
