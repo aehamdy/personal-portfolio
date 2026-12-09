@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import MenuNavigation from "./MenuNavigation";
 import SocialLinks from "@/components/ui/SocialLinks";
+import ResumeDownloadLink from "@/components/ui/ResumeDownloadLink";
+import LocalTime from "@/components/ui/LocalTime";
 
 type FullscreenMenuProps = {
   isOpen: boolean;
@@ -125,25 +127,17 @@ export default function FullscreenMenu({
 
         <div
           ref={bottomDataRef}
-          className="flex justify-between items-center flex-wrap gap-4 py-4 border-t border-border"
+          className="flex flex-row-reverse sm:flex-row justify-between items-center flex-wrap gap-4 py-4 uppercase text-[10px] sm:text-xs text-[#8f8a82] border-t border-border"
         >
-          <p
-            data-menu-bottom-item
-            className="uppercase text-xs text-muted  tracking-wider"
-          >
-            Cairo, Egypt
-          </p>
+          <ResumeDownloadLink />
 
-          <div
-            data-menu-bottom-item
-            className="flex gap-5 uppercase text-xs text-muted tracking-wider"
-          >
-            <SocialLinks
-              links={socialLinks}
-              className="flex gap-5 uppercase text-xs text-muted tracking-wider"
-              linkClassName="hover:text-accent transition-colors"
-            />
-          </div>
+          <LocalTime />
+
+          <SocialLinks
+            links={socialLinks}
+            className="flex items-center gap-5"
+            linkClassName="hover:text-accent transition-colors"
+          />
         </div>
       </div>
     </div>
