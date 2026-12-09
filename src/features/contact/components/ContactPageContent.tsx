@@ -6,6 +6,7 @@ import { getProfile } from "@/features/profile/server/profile.service";
 import type { SocialLink } from "@/features/profile/types/profile.types";
 import { notFound } from "next/navigation";
 import ContactPageViewTracker from "@/features/analytics/components/ContactPageViewTracker";
+import Availability from "@/components/ui/Availability";
 
 export default async function ContactPageContent() {
   await connection();
@@ -121,12 +122,7 @@ export default async function ContactPageContent() {
 
           {/* Availability */}
           <div className="pt-6 border-t border-border">
-            <div className="flex items-center gap-3">
-              <span className="size-2 bg-emerald-400 rounded-full" />
-              <p className="text-sm text-muted">
-                Open to interesting opportunities and collaborations.
-              </p>
-            </div>
+            <Availability />
           </div>
         </aside>
 

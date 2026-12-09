@@ -2,16 +2,17 @@ import type { Profile } from "@/features/profile/types/profile.types";
 import Nav from "@/components/layout/Nav";
 import { ActionLink } from "@/components/ui/ActionLink";
 import ROUTES from "@/config/routes";
-import ResumeDownloadLink from "@/components/ui/ResumeDownloadLink";
 import SocialLinks from "@/components/ui/SocialLinks";
+import Availability from "@/components/ui/Availability";
+import LocalTime from "@/components/ui/LocalTime";
+import PrivacySettingsButton from "@/components/ui/PrivacySettingsButton";
+import BackToTop from "@/components/ui/BackToTop";
 
 type ContactSectionProps = {
   profile: Profile;
 };
 
 function ContactSection({ profile }: ContactSectionProps) {
-  const availability = profile.availability;
-
   return (
     <section className="flex flex-col justify-between h-[95dvh] lg:h-dvh pt-10 lg:pt-14 lg:px-10">
       <div className="flex flex-col justify-center items-center gap-10 md:gap-8 lg:gap-20 h-full">
@@ -40,28 +41,27 @@ function ContactSection({ profile }: ContactSectionProps) {
         </div>
       </div>
 
-      {/* bottom footer */}
-      <div className="border-t">
-        <div className="flex justify-between items-center py-4 uppercase font-body text-xs">
-          {availability && (
-            <div className="flex items-center gap-2 text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+      {/* Bottom footer */}
+      <footer className="border-t">
+        <div className="flex flex-row items-center justify-between flex-wrap gap-5 py-5 lg:py-4 font-body uppercase text-[10px] sm:text-xs text-[#8f8a82]">
+          <Availability />
 
-              <span className="">Open to oppurtunities</span>
-            </div>
-          )}
+          {/* Social links */}
+          <SocialLinks
+            links={profile.socialLinks}
+            className="flex items-center gap-3"
+            linkClassName="transition-colors hover:text-accent"
+          />
 
-          <div className="flex items-center gap-2 text-muted">
-            <ResumeDownloadLink />
+          {/* Local time */}
+          <LocalTime />
 
-            <SocialLinks
-              links={profile.socialLinks}
-              className="flex items-center gap-2"
-              linkClassName="hover:text-accent"
-            />
-          </div>
+          {/* Footer actions */}
+          <PrivacySettingsButton />
+
+          <BackToTop />
         </div>
-      </div>
+      </footer>
     </section>
   );
 }
