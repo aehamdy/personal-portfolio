@@ -1,4 +1,14 @@
-function Availability() {
+import { getProfile } from "@/features/profile/server/profile.service";
+
+export default async function Availability() {
+  const profile = await getProfile();
+
+  const isAvailable = profile?.availability.isAvailable;
+
+  if (!isAvailable) {
+    return null;
+  }
+
   return (
     <div className="flex items-center gap-2">
       <span className="relative flex items-center size-2">
@@ -10,5 +20,3 @@ function Availability() {
     </div>
   );
 }
-
-export default Availability;
