@@ -39,15 +39,7 @@ export default function AnalyticsConsentBanner() {
   const showBanner = !hasPreference || isPreferencesOpen;
 
   if (!showBanner) {
-    return (
-      <button
-        type="button"
-        onClick={openPreferences}
-        className="fixed bottom-5 left-5 z-90 rounded-full border border-white/15 bg-neutral-950/90 px-4 py-2 text-xs text-white/65 shadow-lg backdrop-blur transition-colors hover:border-white/30 hover:text-white"
-      >
-        Privacy settings
-      </button>
-    );
+    return null;
   }
 
   return (
