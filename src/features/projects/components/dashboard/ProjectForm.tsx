@@ -19,7 +19,6 @@ import type {
 
 import {
   fieldLabelClassName,
-  inputClassName,
   sectionClassName,
   sectionDescriptionClassName,
   sectionTitleClassName,

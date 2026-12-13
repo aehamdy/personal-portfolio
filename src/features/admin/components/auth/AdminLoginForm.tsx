@@ -4,13 +4,13 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import ROUTES from "@/config/routes";
 
-type LoginResponse = {
-  error?: string;
-  admin?: {
-    id: string;
-    email: string;
-  };
-};
+// type LoginResponse = {
+//   error?: string;
+//   admin?: {
+//     id: string;
+//     email: string;
+//   };
+// };
 
 export default function AdminLoginForm() {
   const router = useRouter();
