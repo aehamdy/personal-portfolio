@@ -15,7 +15,7 @@ const SectionNoise = () => {
   return (
     <>
       <div
-        className="absolute top-0 inset-s-0 w-full h-full content-[''] z-10 pointer-events-none bg-[url('/noise.gif')]"
+        className="content-[''] absolute top-0 inset-s-0 w-full h-full z-10 pointer-events-none)]"
         style={{ opacity: opacity }}
       />
       <section className="font-semibold 2xl:h-112.5 sm:h-112.5 h-100 bg-linear-to-t dark:to-neutral-950 dark:from-neutral-950 to-[#dadada] from-[#ebebeb] flex flex-col items-center justify-center text-foreground">
