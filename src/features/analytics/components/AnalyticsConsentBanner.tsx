@@ -11,7 +11,6 @@ export default function AnalyticsConsentBanner() {
     isPreferencesOpen,
     acceptAll,
     chooseBasic,
-    disableAnalytics,
     openPreferences,
     closePreferences,
   } = useAnalyticsConsent();
@@ -51,11 +50,11 @@ export default function AnalyticsConsentBanner() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
-            Privacy preferences
+            Analytics Settings
           </p>
 
           <h2 className="mt-2 text-lg font-medium tracking-tight">
-            Your privacy matters.
+            Choose your analytics level.
           </h2>
         </div>
 
@@ -64,7 +63,7 @@ export default function AnalyticsConsentBanner() {
             type="button"
             onClick={closePreferences}
             aria-label="Close privacy preferences"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/10 text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex justify-center items-center shrink-0 size-8 text-white/55 hover:text-white hover:bg-white/10 border border-white/10 rounded-full transition-colors cursor-pointer"
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -72,9 +71,8 @@ export default function AnalyticsConsentBanner() {
       </div>
 
       <p className="mt-3 text-sm leading-6 text-white/60">
-        This portfolio uses analytics to understand visits, improve its content,
-        and measure how well the experience works. You can choose the level of
-        measurement you&apos;re comfortable with.
+        I use analytics to understand how visitors use this portfolio and
+        improve their experience. Choose how analytics data is collected
       </p>
 
       {isPreferencesOpen && (
@@ -89,9 +87,8 @@ export default function AnalyticsConsentBanner() {
             </div>
 
             <p className="mt-1 text-xs leading-5 text-white/50">
-              Page views, scroll depth, device and browser information,
-              approximate location when available, and basic traffic
-              measurement. No persistent visitor identifier.
+              Measures website traffic and general usage patterns without
+              storing a persistent visitor ID.
             </p>
           </div>
 
@@ -105,24 +102,8 @@ export default function AnalyticsConsentBanner() {
             </div>
 
             <p className="mt-1 text-xs leading-5 text-white/50">
-              Includes Basic analytics, plus project views, gallery
-              interactions, CTA and link clicks, traffic attribution, engagement
-              events, and performance metrics. Uses a persistent anonymous
-              visitor identifier.
-            </p>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-medium text-white">Disabled</p>
-
-              <span className="text-xs text-white/40">
-                {consent === "disabled" ? "Selected" : "Available"}
-              </span>
-            </div>
-
-            <p className="mt-1 text-xs leading-5 text-white/50">
-              Stops analytics collection.
+              Includes Basic analytics, with additional insights into
+              engagement, traffic sources, and website performance.
             </p>
           </div>
         </div>
@@ -139,7 +120,7 @@ export default function AnalyticsConsentBanner() {
           type="button"
           onClick={() => void handlePreference(acceptAll)}
           disabled={isSubmitting}
-          className="rounded-full bg-white px-5 py-2.5 text-xs font-medium text-neutral-950 transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+          className="px-5 py-2.5 font-medium text-xs text-neutral-950 bg-white hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 transition-opacity rounded-full cursor-pointer"
         >
           {isSubmitting ? "Saving..." : "Accept all"}
         </button>
@@ -148,35 +129,22 @@ export default function AnalyticsConsentBanner() {
           type="button"
           onClick={() => void handlePreference(chooseBasic)}
           disabled={isSubmitting}
-          className="rounded-full border border-white/15 px-5 py-2.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="px-5 py-2.5 text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 border border-white/15 disabled:cursor-not-allowed disabled:opacity-50 rounded-full transition-colors cursor-pointer"
         >
           Basic analytics
         </button>
 
-        {isPreferencesOpen && (
-          <button
-            type="button"
-            onClick={() => void handlePreference(disableAnalytics)}
-            disabled={isSubmitting}
-            className="cursor-pointer rounded-full border border-white/15 px-5 py-2.5 text-xs font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            Disable all
-          </button>
-        )}
-
-        {!isPreferencesOpen && (
-          <button
-            type="button"
-            onClick={openPreferences}
-            className="rounded-full px-3 py-2.5 text-xs text-white/45 transition-colors hover:text-white"
-          >
-            Customize
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={isPreferencesOpen ? closePreferences : openPreferences}
+          className="px-3 py-2.5 text-xs text-white/45 hover:text-white rounded-full transition-colors cursor-pointer"
+        >
+          {isPreferencesOpen ? "Hide details" : "What's included?"}
+        </button>
       </div>
 
       <p className="mt-4 text-[11px] leading-5 text-white/35">
-        You can change your preference at any time through Privacy settings.
+        You can change your preference anytime in Privacy settings.
       </p>
     </section>
   );
