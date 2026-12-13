@@ -45,17 +45,15 @@ export default function AnalyticsConsentBanner() {
     <section
       aria-label="Analytics privacy preferences"
       aria-live="polite"
-      className="fixed bottom-5 left-5 z-100 w-[calc(100%-2.5rem)] max-w-107.5 rounded-2xl border border-white/10 bg-neutral-950/95 p-5 text-white shadow-2xl shadow-black/30 backdrop-blur-xl sm:bottom-6 sm:left-6"
+      className="fixed bottom-5 inset-s-5 sm:bottom-6 sm:left-6 w-[calc(100%-2.5rem)] max-w-107.5 text-white bg-neutral-950/95 p-5 border border-muted/10 shadow-2xl shadow-black/30 backdrop-blur-xl rounded-2xl z-100"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
+          <p className="font-medium uppercase text-[10px] tracking-[0.2em] text-white/40">
             Analytics Settings
           </p>
 
-          <h2 className="mt-2 text-lg font-medium tracking-tight">
-            Choose your analytics level.
-          </h2>
+          <h2 className="mt-2 font-medium">Choose your analytics level.</h2>
         </div>
 
         {isPreferencesOpen && (
@@ -70,7 +68,7 @@ export default function AnalyticsConsentBanner() {
         )}
       </div>
 
-      <p className="mt-3 text-sm leading-6 text-white/60">
+      <p className="mt-3 text-xs leading-6 text-white/60">
         I use analytics to understand how visitors use this portfolio and
         improve their experience. Choose how analytics data is collected
       </p>
@@ -120,7 +118,7 @@ export default function AnalyticsConsentBanner() {
           type="button"
           onClick={() => void handlePreference(acceptAll)}
           disabled={isSubmitting}
-          className="px-5 py-2.5 font-medium text-xs text-neutral-950 bg-white hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 transition-opacity rounded-full cursor-pointer"
+          className="py-2 px-4 font-medium text-xs text-neutral-950 bg-white hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 transition-opacity rounded-full cursor-pointer"
         >
           {isSubmitting ? "Saving..." : "Accept all"}
         </button>
@@ -129,7 +127,7 @@ export default function AnalyticsConsentBanner() {
           type="button"
           onClick={() => void handlePreference(chooseBasic)}
           disabled={isSubmitting}
-          className="px-5 py-2.5 text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 border border-white/15 disabled:cursor-not-allowed disabled:opacity-50 rounded-full transition-colors cursor-pointer"
+          className="py-2 px-4 text-xs font-medium text-white/75 hover:text-white hover:bg-white/10 border border-white/15 disabled:cursor-not-allowed disabled:opacity-50 rounded-full transition-colors cursor-pointer"
         >
           Basic analytics
         </button>
@@ -137,7 +135,7 @@ export default function AnalyticsConsentBanner() {
         <button
           type="button"
           onClick={isPreferencesOpen ? closePreferences : openPreferences}
-          className="px-3 py-2.5 text-xs text-white/45 hover:text-white rounded-full transition-colors cursor-pointer"
+          className="py-2 px-3 text-xs text-white/45 hover:text-white rounded-full transition-colors cursor-pointer"
         >
           {isPreferencesOpen ? "Hide details" : "What's included?"}
         </button>
