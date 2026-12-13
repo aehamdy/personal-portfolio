@@ -154,29 +154,30 @@ const link = (gl) => {
 };
 
 const LetterGlitch = ({
+  // glitchColors={["#ffffff", "#61dca3"]},
   glitchColors,
-  baseColor,
-  characters = DEFAULT_CHARACTERS,
-  fontFamily = DEFAULT_FONT,
+  glitchAmount = 0.5,
+  speed = 0.3,
+  flow = 0.1,
+  clickEffect = "tear",
+  baseColor = "#ffffff",
   fontSize = 14,
   spacing = 0.6,
   density = 0.9,
-  baseOpacity = 0.16,
-  glitchAmount = 0.5,
-  speed = 1,
-  smooth = true,
-  interactive = true,
-  cursorRadius = 140,
-  clickEffect = "tear",
-  flow = 0.5,
+  baseOpacity = 0.1,
+  smooth,
   edgeFade = 0,
   centerFade = 0,
-  intro = true,
+  interactive,
+  cursorRadius = 140,
+  intro,
   lightMode = false,
-  backgroundColor,
-  dpr,
+  backgroundColor = "",
+  dpr = 1,
+  style = "",
+  characters = DEFAULT_CHARACTERS,
+  fontFamily = DEFAULT_FONT,
   className = "",
-  style,
   ...rest
 }) => {
   const containerRef = useRef(null);
@@ -1066,16 +1067,26 @@ const LetterGlitch = ({
 
   return (
     <div
-      ref={containerRef}
-      className={`letter-glitch${className ? ` ${className}` : ""}`}
-      style={style}
-      {...rest}
+      className="bg-surface"
+      style={{
+        width: "100%",
+        height: "100%",
+        position: "absolute",
+        top: 0,
+      }}
     >
-      <canvas
-        ref={canvasRef}
-        className="letter-glitch-canvas"
-        aria-hidden="true"
-      />
+      <div
+        ref={containerRef}
+        className={`letter-glitch${className ? ` ${className}` : ""}`}
+        style={style}
+        {...rest}
+      >
+        <canvas
+          ref={canvasRef}
+          className="letter-glitch-canvas"
+          aria-hidden="true"
+        />
+      </div>
     </div>
   );
 };
