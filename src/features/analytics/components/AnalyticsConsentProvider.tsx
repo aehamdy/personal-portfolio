@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  clearAllAnalyticsEvents,
   clearPendingOptionalAnalyticsEvents,
   flushAnalyticsEvents,
   setAnalyticsQueueLevel,
@@ -26,7 +25,6 @@ interface AnalyticsConsentContextValue {
   isPreferencesOpen: boolean;
   acceptAll: () => Promise<void>;
   chooseBasic: () => Promise<void>;
-  disableAnalytics: () => Promise<void>;
   openPreferences: () => void;
   closePreferences: () => void;
 }
@@ -147,37 +145,6 @@ export function AnalyticsConsentProvider({
     setIsPreferencesOpen(false);
   }, []);
 
-  const disableAnalytics = useCallback(async () => {
-    // Stop all tracking immediately, including Basic events.
-    clearAllAnalyticsEvents();
-    setAnalyticsQueueLevel("disabled");
-
-    setConsent("disabled");
-
-    try {
-      const response = await fetch("/api/v1/analytics/consent", {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        throw new Error("Unable to disable analytics.");
-      }
-
-      const data: unknown = await response.json();
-
-      if (!isRecord(data) || data.analyticsLevel !== "disabled") {
-        throw new Error("The server did not confirm Disabled.");
-      }
-
-      setHasPreference(true);
-      setIsPreferencesOpen(false);
-    } catch (error) {
-      // Keep tracking disabled locally. Do not resume collection
-      // just because the server request failed.
-      throw error;
-    }
-  }, []);
-
   const openPreferences = useCallback(() => {
     setIsPreferencesOpen(true);
   }, []);
@@ -193,7 +160,6 @@ export function AnalyticsConsentProvider({
       isPreferencesOpen,
       acceptAll,
       chooseBasic,
-      disableAnalytics,
       openPreferences,
       closePreferences,
     }),
@@ -203,7 +169,6 @@ export function AnalyticsConsentProvider({
       isPreferencesOpen,
       acceptAll,
       chooseBasic,
-      disableAnalytics,
       openPreferences,
       closePreferences,
     ],
