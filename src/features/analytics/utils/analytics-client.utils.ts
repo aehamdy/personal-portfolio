@@ -336,19 +336,29 @@ export async function flushAnalyticsEvents() {
       }),
     });
 
+    const result: unknown = await response.json().catch(() => null);
+
     if (!response.ok) {
+      console.error("[Analytics] Request rejected:", {
+        status: response.status,
+        result,
+      });
+
       throw new Error("Analytics request failed.");
     }
-  } catch {
-    // Restore the batch only if it has not been invalidated
-    // by a preference change while the request was in flight.
+
+    console.info("[Analytics] Events submitted:", result);
+  } catch (error) {
     if (batchRevision === queueRevision) {
       eventQueue.unshift(...batch);
     } else if (analyticsLevel === "basic") {
       eventQueue.unshift(...batch.filter(isBasicEvent));
     }
 
-    // Keep the queue within its configured limit.
+    if (!(error instanceof DOMException && error.name === "AbortError")) {
+      console.error("[Analytics] Event submission failed:", error);
+    }
+
     const maxQueueSize = ANALYTICS_CONFIG.MAX_EVENT_BATCH_SIZE * 2;
 
     if (eventQueue.length > maxQueueSize) {

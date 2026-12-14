@@ -20,6 +20,7 @@ import {
   setAnalyticsPreferenceCookie,
   setAnalyticsVisitorCookie,
 } from "@/features/analytics/server/analytics-cookie.service";
+import { isAnalyticsEnabled } from "@/features/analytics/server/analytics-environment";
 
 const consentRequestSchema = z
   .object({
@@ -72,6 +73,13 @@ function createNoStoreResponse(body: Record<string, unknown>, status = 200) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isAnalyticsEnabled()) {
+    return createNoStoreResponse({
+      success: true,
+      analyticsLevel: "disabled",
+    });
+  }
+
   if (!isSameOriginRequest(request)) {
     return createNoStoreResponse({ error: "Invalid request origin." }, 403);
   }
@@ -158,6 +166,13 @@ function createBasicFallbackResponse(hasPreference: boolean) {
 }
 
 export async function GET(request: NextRequest) {
+  if (!isAnalyticsEnabled()) {
+    return createNoStoreResponse({
+      analyticsLevel: "disabled",
+      hasPreference: false,
+    });
+  }
+
   const { visitorToken, analyticsLevel, hasPreference } =
     getAnalyticsCookieTokens(request);
 
@@ -189,6 +204,13 @@ export async function GET(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!isAnalyticsEnabled()) {
+    return createNoStoreResponse({
+      success: true,
+      analyticsLevel: "disabled",
+    });
+  }
+
   if (!isSameOriginRequest(request)) {
     return createNoStoreResponse({ error: "Invalid request origin." }, 403);
   }

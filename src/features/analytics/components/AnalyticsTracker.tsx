@@ -7,7 +7,6 @@ import {
   trackAnalyticsEvent,
 } from "../utils/analytics-client.utils";
 import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
-
 import { useReportWebVitals } from "next/web-vitals";
 import { ANALYTICS_WEB_VITAL_NAMES } from "../constants/analytics.constants";
 
@@ -34,7 +33,12 @@ export default function AnalyticsTracker() {
 
   const handleWebVital = useCallback<Parameters<typeof useReportWebVitals>[0]>(
     (metric) => {
-      if (consent !== "full" || isAdminPath(pathname)) {
+      if (
+        process.env.NODE_ENV !== "production" ||
+        consent !== "full" ||
+        !pathname ||
+        isAdminPath(pathname)
+      ) {
         return;
       }
 
@@ -64,8 +68,14 @@ export default function AnalyticsTracker() {
 
   useReportWebVitals(handleWebVital);
 
+  // Track page views, project views, and scroll depth.
   useEffect(() => {
-    if (consent === "loading" || consent === "disabled" || !pathname) {
+    if (
+      process.env.NODE_ENV !== "production" ||
+      consent === "loading" ||
+      consent === "disabled" ||
+      !pathname
+    ) {
       return;
     }
 
@@ -76,7 +86,6 @@ export default function AnalyticsTracker() {
     }
 
     const activeConsent: "basic" | "full" = consent;
-
     const isNewPath = lastTrackedPathRef.current !== pathname;
 
     if (isNewPath) {
@@ -146,7 +155,16 @@ export default function AnalyticsTracker() {
     };
   }, [pathname, consent]);
 
+  // Flush pending events when the page becomes hidden or is unloaded.
   useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" ||
+      consent === "loading" ||
+      consent === "disabled"
+    ) {
+      return;
+    }
+
     function handleVisibilityChange() {
       if (document.visibilityState === "hidden") {
         void flushAnalyticsEvents();
@@ -164,8 +182,9 @@ export default function AnalyticsTracker() {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("pagehide", handlePageHide);
     };
-  }, []);
+  }, [consent]);
 
+  // Reset Web Vitals deduplication when Full Analytics is not active.
   useEffect(() => {
     if (consent !== "full") {
       trackedWebVitalsRef.current.clear();
