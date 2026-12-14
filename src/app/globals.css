@@ -318,6 +318,11 @@ body {
     color 200ms ease;
 }
 
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
