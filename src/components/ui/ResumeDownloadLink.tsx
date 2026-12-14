@@ -15,7 +15,8 @@ type ResumeDownloadLinkProps = {
 
 export default function ResumeDownloadLink({
   label = "Download Resume",
-  href = "/Ahmed-Essam-Hamdy_Resume.pdf",
+  // href = "/Ahmed-Essam-Hamdy_Resume.pdf",
+  href = "https://docs.google.com/document/d/1RgfsiEWWIIaEOHZqilieKGCT4JRGyNhbFDMXd4noA4A/export?format=pdf",
   fileName = "Ahmed-Essam-Resume.pdf",
   className = "inline-flex items-center gap-2 hover:text-accent transition-colors",
   children,
