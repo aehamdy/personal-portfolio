@@ -115,6 +115,36 @@
   --selection: #45454b;
 }
 
+:root[data-theme="green"] {
+  color-scheme: green;
+
+  --background: #182722;
+  --surface: #22382c;
+  --surface-elevated: #799684;
+
+  --accent: #b9fa68;
+  --accent-contrast: #9ea89d;
+  --accent-hover: #9ea89d;
+
+  --cursor-color: #b9fa68;
+  --accent-contrast: #1b1c1e;
+  --cursor-inverted-color: black;
+
+  --foreground: #edeae4;
+  --foreground-muted: #a1a1aa;
+
+  --border: #303034;
+
+  --primary: #f5f5f5;
+  --primary-foreground: #171717;
+
+  --focus-ring: #a1a1aa;
+
+  --primary-hover: #dedede;
+  --surface-hover: #252529;
+  --selection: #45454b;
+}
+
 /* Design tokens referenced via var(--...) without overriding Tailwind's utility scale */
 :root {
   --cursor-color: var(--cursor-color);
