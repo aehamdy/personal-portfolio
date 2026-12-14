@@ -32,6 +32,7 @@ import {
 } from "@/features/analytics/server/analytics-cookie.service";
 import { getLocationFromRequest } from "@/features/analytics/server/analytics-location.service";
 import { isAnalyticsEnabled } from "@/features/analytics/server/analytics-environment";
+import { connectToDatabase } from "@/lib/db/connection";
 
 // -----------------------------------------------------------------------------
 // Request validation
@@ -249,6 +250,7 @@ export async function POST(request: NextRequest) {
   let rawBody: string;
 
   try {
+    await connectToDatabase();
     rawBody = await request.text();
   } catch {
     return NextResponse.json(
