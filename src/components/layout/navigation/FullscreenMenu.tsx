@@ -15,11 +15,11 @@ type FullscreenMenuProps = {
 
 const socialLinks = [
   {
-    label: "GitHub ↗",
+    label: "GitHub",
     url: "https://github.com/aehamdy",
   },
   {
-    label: "LinkedIn ↗",
+    label: "LinkedIn",
     url: "https://linkedin.com/in/aehamdy",
   },
 ];

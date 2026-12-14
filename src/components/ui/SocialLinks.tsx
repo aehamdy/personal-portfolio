@@ -2,6 +2,7 @@
 
 import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
 import { trackAnalyticsEvent } from "@/features/analytics/utils/analytics-client.utils";
+import { Icon } from "./icon";
 
 export type SocialLinkItem = {
   label: string;
@@ -86,10 +87,16 @@ export default function SocialLinks({
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={linkClassName}
+          className={`group ${linkClassName} flex items-center gap-1`}
           onClick={() => handleSocialLinkClick(item.url)}
         >
           {item.label}
+
+          <Icon
+            name="arrow-outward"
+            size="sm"
+            className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 duration-normal"
+          />
         </a>
       ))}
     </div>

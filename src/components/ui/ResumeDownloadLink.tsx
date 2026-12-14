@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { useAnalyticsConsent } from "@/features/analytics/components/AnalyticsConsentProvider";
 import { trackAnalyticsEvent } from "@/features/analytics/utils/analytics-client.utils";
+import { Icon } from "./icon";
 
 type ResumeDownloadLinkProps = {
   href?: string;
@@ -44,17 +45,15 @@ export default function ResumeDownloadLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} (${fileName})`}
-      className={className}
+      className={`group ${className}`}
       onClick={handleDownload}
     >
       {children ?? <span>{label}</span>}
 
-      <span
-        aria-hidden="true"
-        className="text-sm leading-none transition-transform duration-300 group-hover:translate-y-0.5"
-      >
-        ↓
-      </span>
+      <Icon
+        name="arrow-down"
+        className="text-sm leading-none -translate-y-0.5 group-hover:translate-y-0.5 transition-transform duration-normal"
+      />
     </a>
   );
 }
