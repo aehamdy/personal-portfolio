@@ -36,6 +36,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function isActiveAnalyticsLevel(value: unknown): value is ActiveAnalyticsLevel {
+  return value === "basic" || value === "full" || value === "disabled";
+}
+
 async function saveAnalyticsPreference(analyticsLevel: ActiveAnalyticsLevel) {
   const response = await fetch("/api/v1/analytics/consent", {
     method: "POST",
@@ -65,13 +69,21 @@ export function AnalyticsConsentProvider({
 }: {
   children: ReactNode;
 }) {
-  const [consent, setConsent] = useState<AnalyticsConsentState>("loading");
+  const [consent, setConsent] = useState<AnalyticsConsentState>(
+    process.env.NODE_ENV === "production" ? "loading" : "disabled",
+  );
 
   const [hasPreference, setHasPreference] = useState(false);
 
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
 
+  // Load the saved analytics preference.
   useEffect(() => {
+    if (process.env.NODE_ENV !== "production") {
+      setAnalyticsQueueLevel("disabled");
+      return;
+    }
+
     let cancelled = false;
 
     async function loadConsent() {
@@ -87,30 +99,33 @@ export function AnalyticsConsentProvider({
 
         const data: unknown = await response.json();
 
-        if (!isRecord(data)) {
-          throw new Error("Invalid analytics preferences response.");
+        if (
+          !isRecord(data) ||
+          !isActiveAnalyticsLevel(data.analyticsLevel) ||
+          typeof data.hasPreference !== "boolean"
+        ) {
+          throw new Error("Invalid analytics consent response.");
         }
 
-        const analyticsLevel: ActiveAnalyticsLevel =
-          data.analyticsLevel === "full" || data.analyticsLevel === "disabled"
-            ? data.analyticsLevel
-            : "basic";
-
-        const preferenceExists = data.hasPreference === true;
-
-        if (!cancelled) {
-          setAnalyticsQueueLevel(analyticsLevel);
-          setConsent(analyticsLevel);
-          setHasPreference(preferenceExists);
+        if (cancelled) {
+          return;
         }
+
+        const analyticsLevel = data.analyticsLevel;
+
+        setAnalyticsQueueLevel(analyticsLevel);
+        setConsent(analyticsLevel);
+        setHasPreference(data.hasPreference);
       } catch {
-        if (!cancelled) {
-          // Fail closed: use Basic tracking if the preference
-          // cannot be retrieved.
-          setAnalyticsQueueLevel("basic");
-          setConsent("basic");
-          setHasPreference(false);
+        if (cancelled) {
+          return;
         }
+
+        // Basic Analytics is the default when no preference
+        // can be retrieved.
+        setAnalyticsQueueLevel("basic");
+        setConsent("basic");
+        setHasPreference(false);
       }
     }
 
@@ -122,6 +137,10 @@ export function AnalyticsConsentProvider({
   }, []);
 
   const acceptAll = useCallback(async () => {
+    if (process.env.NODE_ENV !== "production") {
+      return;
+    }
+
     // Flush already queued Basic events before switching levels.
     await flushAnalyticsEvents();
 
@@ -134,6 +153,10 @@ export function AnalyticsConsentProvider({
   }, []);
 
   const chooseBasic = useCallback(async () => {
+    if (process.env.NODE_ENV !== "production") {
+      return;
+    }
+
     // Immediately prevent optional events from being queued.
     clearPendingOptionalAnalyticsEvents();
     setAnalyticsQueueLevel("basic");

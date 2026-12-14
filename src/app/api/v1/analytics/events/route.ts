@@ -31,6 +31,7 @@ import {
   setAnalyticsVisitorCookie,
 } from "@/features/analytics/server/analytics-cookie.service";
 import { getLocationFromRequest } from "@/features/analytics/server/analytics-location.service";
+import { isAnalyticsEnabled } from "@/features/analytics/server/analytics-environment";
 
 // -----------------------------------------------------------------------------
 // Request validation
@@ -220,6 +221,15 @@ function getReferrerDomain(referrerHeader: string | null): string | null {
 // -----------------------------------------------------------------------------
 
 export async function POST(request: NextRequest) {
+  if (!isAnalyticsEnabled()) {
+    return NextResponse.json({
+      success: true,
+      accepted: 0,
+      duplicates: 0,
+      ignored: 0,
+    });
+  }
+
   if (!isSameOriginRequest(request)) {
     return NextResponse.json(
       { error: "Invalid request origin." },
