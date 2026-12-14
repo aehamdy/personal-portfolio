@@ -9,6 +9,33 @@ import { ActionLink } from "../ui/ActionLink";
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+
+  useEffect(() => {
+    if (isMenuOpen) return;
+
+    let previousScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDifference = currentScrollY - previousScrollY;
+
+      // Always show the header near the top of the page.
+      if (currentScrollY < 80) {
+        setIsHeaderVisible(true);
+      } else if (Math.abs(scrollDifference) > 5) {
+        setIsHeaderVisible(scrollDifference < 0);
+      }
+
+      previousScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -32,7 +59,11 @@ function Header() {
 
   return (
     <>
-      <header className="fixed z-100 flex h-header w-full items-center justify-between bg-transparent px-8 backdrop-blur-xl">
+      <header
+        className={`fixed z-100 flex justify-between items-center w-full h-header px-8 bg-transparent backdrop-blur-md transition-transform duration-slow ease-in-out ${
+          isHeaderVisible || isMenuOpen ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         <ActionLink
           href={`${ROUTES.home}`}
           aria-label="Go to homepage"
