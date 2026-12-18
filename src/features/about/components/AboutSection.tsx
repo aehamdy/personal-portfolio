@@ -135,9 +135,9 @@ function AboutSection({ about, actionLink = false }: AboutProps) {
       id="about"
       ariaLabelledby="about-heading"
       edges="secondary"
-      className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full"
+      className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full bg-accent"
     >
-      <div ref={sectionRef} className="space-y-10 text-foreground pt-8">
+      <div ref={sectionRef} className="space-y-10 text-[#1c1c1c] pt-8">
         <div className="space-y-6">
           <p
             id="about-heading"
