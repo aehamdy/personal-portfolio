@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 function AboutPage() {
   return (
-    <main className="pt-32">
+    <main className="">
       <Suspense fallback={<AboutPageFallback />}>
         <AboutPageContent />
 
