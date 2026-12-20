@@ -133,11 +133,13 @@ export default function FullscreenMenu({
 
           <LocalTime />
 
-          <SocialLinks
-            links={socialLinks}
-            className="flex items-center gap-5"
-            linkClassName="hover:text-accent transition-colors"
-          />
+          <div className="hidden md:flex">
+            <SocialLinks
+              links={socialLinks}
+              className="flex items-center gap-5"
+              linkClassName="hover:text-accent transition-colors"
+            />
+          </div>
         </div>
       </div>
     </div>
